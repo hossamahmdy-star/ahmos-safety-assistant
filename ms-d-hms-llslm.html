@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>مساعد أحمس للسلامة</title>
+<meta name="description" content="مساعد سلامة باللهجة المصرية: اسأل أحمس، بلّغ عن ملاحظة خطرة، قيّم المخاطر، واعمل Toolbox Talk قبل الوردية." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="مساعد أحمس للسلامة" />
+<meta property="og:description" content="الزرار الأحمر مش حماية.. القفل هو الحماية. اسأل، بلّغ، واعرف تتصرف قبل ما الخطر يعور حد." />
+<meta name="theme-color" content="#14161a" />
+<style>
+:root{
+  --font:system-ui,"Segoe UI",Tahoma,"Noto Naskh Arabic","Geeza Pro",Arial,sans-serif;
+  --bg:#eceef1; --surface:#ffffff; --surface2:#f4f5f7; --ink:#171a1f; --muted:#5b6270;
+  --line:#d8dce4; --orange:#e85d04; --orange-soft:#fff0e4; --red:#d92d20; --red-soft:#fdecea;
+  --yellow:#b54708; --yellow-soft:#fff6db; --green:#067647; --green-soft:#e6f6ee;
+  --dark:#14161a; --dark2:#1e2128; --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#101216; --surface:#1a1d24; --surface2:#21252f; --ink:#f2f3f5; --muted:#a7adb8;
+    --line:#2c303a; --orange:#ff7a1a; --orange-soft:#33200f; --red:#ff5a4e; --red-soft:#361713;
+    --yellow:#ffc400; --yellow-soft:#33290a; --green:#32d583; --green-soft:#0e2b1d; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.75;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3{font-family:var(--font);line-height:1.35;margin:0}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 56px}
+.hazard{height:12px;background:repeating-linear-gradient(-45deg,#ffc400 0 18px,#14161a 18px 36px)}
+
+/* Hero */
+.hero{background:linear-gradient(160deg,#1b1e25 0%,#14161a 55%,#241016 100%);color:#f2f3f5}
+.hero-in{max-width:1080px;margin:0 auto;padding:34px 16px 30px;display:grid;gap:22px}
+@media(min-width:820px){.hero-in{grid-template-columns:1.25fr .75fr;align-items:center;padding:48px 16px 42px}}
+.brand{display:flex;align-items:center;gap:12px}
+.shield{width:54px;height:54px;flex:none;border-radius:14px;background:#e85d04;display:grid;place-items:center}
+.shield svg{width:32px;height:32px}
+.brand small{display:block;color:#ffb37a;font-weight:700;font-size:.85rem}
+.brand b{font-family:var(--font);font-size:1.05rem}
+.hero h1{font-size:clamp(2rem,6.5vw,3.4rem);font-weight:900;margin-top:14px}
+.hero h1 .hl{color:#ff7a1a}
+.hero h1 .rd{color:#ff5a4e}
+.hero .sub{color:#c6cbd4;font-size:1.05rem;max-width:34em;margin-top:10px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:12px;
+  border:1px solid transparent;font-weight:700;text-decoration:none;font-size:1rem}
+.btn-orange{background:#e85d04;color:#fff}
+.btn-ghost{background:transparent;color:#f2f3f5;border-color:#454b58}
+.btn:active{transform:translateY(1px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{border:1px solid #3a3f4b;color:#d6dae1;border-radius:999px;padding:5px 13px;font-size:.88rem;font-weight:600}
+.hero-card{background:#1e2128;border:1px solid #333845;border-radius:var(--radius);padding:20px}
+.hero-card .tag{color:#ffc400;font-weight:700;font-size:.85rem}
+.hero-card h3{font-size:1.25rem;margin:6px 0 8px;color:#fff}
+.hero-card p{color:#c6cbd4}
+.hero-card .lockline{margin-top:14px;padding-top:14px;border-top:1px dashed #3a3f4b;color:#ffb37a;font-weight:700;font-family:var(--font)}
+
+/* Nav */
+.nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap}
+.nav a{min-height:40px;display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);text-decoration:none;font-weight:700;font-size:.92rem}
+.nav a.hot{border-color:var(--red);color:var(--red)}
+
+/* Sections */
+section{margin-top:38px;scroll-margin-top:76px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.sec-head h2{font-size:clamp(1.45rem,4.5vw,1.9rem);font-weight:900}
+.sec-head .k{color:var(--orange);font-weight:800;font-family:var(--font)}
+.sec-sub{color:var(--muted);max-width:46em;margin-bottom:18px}
+.grid{display:grid;gap:14px}
+@media(min-width:720px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card h3{font-size:1.12rem;margin-bottom:6px}
+.card p{color:var(--muted)}
+.ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:12px}
+.ic svg{width:25px;height:25px}
+.ic-red{background:var(--red-soft);color:var(--red)}
+.ic-orange{background:var(--orange-soft);color:var(--orange)}
+.ic-yellow{background:var(--yellow-soft);color:var(--yellow)}
+.ic-green{background:var(--green-soft);color:var(--green)}
+
+/* Emergency */
+.emg{border-top:5px solid var(--red)}
+.emg ol{margin:10px 0 0;padding-inline-start:22px;color:var(--muted)}
+.emg ol li{margin:4px 0}
+.emg ol b{color:var(--ink)}
+.callrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.call{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;justify-content:center;border-radius:14px;
+  text-decoration:none;font-weight:800;font-family:var(--font);border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.call span{font-size:1.5rem;line-height:1.2}
+.call small{color:var(--muted);font-family:var(--font);font-weight:600}
+.call.fire{border-color:var(--red);color:var(--red)}
+
+/* Ask */
+.askbox{background:var(--dark);color:#f2f3f5;border-radius:20px;padding:22px;border:1px solid #333845}
+.askbox h3{color:#fff;font-size:1.3rem}
+.askbox .hint{color:#a7adb8;margin:4px 0 14px}
+.askrow{display:flex;gap:8px;flex-wrap:wrap}
+.askrow input{flex:1 1 220px;min-height:52px;border-radius:12px;border:1px solid #454b58;background:#1e2128;color:#fff;padding:10px 14px}
+.askrow input::placeholder{color:#8b929e}
+.suggest{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.suggest button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid #454b58;background:transparent;color:#e6e9ee;font-weight:600}
+.answer{margin-top:16px;background:#1e2128;border:1px solid #333845;border-radius:14px;padding:18px;display:none}
+.answer.show{display:block}
+.answer h4{font-family:var(--font);margin:0 0 8px;color:#ffb37a;font-size:1.15rem}
+.answer ol,.answer ul{margin:0;padding-inline-start:22px;color:#d6dae1}
+.answer li{margin:5px 0}
+.answer .warn{margin-top:12px;background:#361713;border:1px solid #7a271d;color:#ffb4ab;border-radius:10px;padding:10px 14px;font-weight:600}
+
+/* Forms & tools */
+label.f{display:block;font-weight:700;margin-bottom:12px;font-size:.95rem}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:5px;min-height:48px;border-radius:11px;
+  border:1px solid var(--line);background:var(--surface2);padding:10px 13px;font-weight:500}
+label.f textarea{min-height:88px;resize:vertical}
+.out{width:100%;min-height:170px;border-radius:12px;border:1px dashed var(--line);background:var(--surface2);padding:14px;white-space:pre-wrap}
+.btnrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.btn-sm{min-height:46px;padding:8px 17px;border-radius:11px;border:1px solid var(--line);background:var(--surface);font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+.btn-fill{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn-green{background:var(--green);border-color:var(--green);color:#fff}
+@media(prefers-color-scheme:dark){.btn-green{color:#06281a}}
+.toast{position:fixed;inset-inline:16px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:50;
+  background:var(--dark);color:#fff;border:1px solid #454b58;border-radius:12px;padding:13px 18px;font-weight:700;text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .25s;max-width:520px;margin:0 auto}
+.toast.show{opacity:1}
+
+/* Risk matrix */
+.matrix{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;direction:ltr}
+.matrix button{min-height:52px;border-radius:10px;border:2px solid transparent;font-weight:800;font-family:var(--font);font-size:1.05rem;color:#14161a}
+.matrix button.sel{border-color:var(--ink);outline:2px solid var(--surface);outline-offset:-5px}
+.m-g{background:#32d583}.m-y{background:#ffd60a}.m-o{background:#ff8a3d}.m-r{background:#f04438;color:#fff}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;font-weight:700;margin-top:8px}
+.riskres{margin-top:14px;border-radius:12px;padding:14px 16px;font-weight:600;display:none}
+.riskres.show{display:block}
+.riskres b{font-family:var(--font);font-size:1.15rem}
+
+/* Checklist */
+.chk-item{display:flex;align-items:center;gap:12px;width:100%;text-align:start;min-height:54px;padding:10px 14px;margin-top:9px;
+  border-radius:12px;border:1px solid var(--line);background:var(--surface2);font-weight:600;color:var(--ink)}
+.chk-item .box{width:28px;height:28px;flex:none;border-radius:8px;border:2px solid var(--muted);display:grid;place-items:center;color:#fff;font-weight:900}
+.chk-item.done{border-color:var(--green);background:var(--green-soft)}
+.chk-item.done .box{background:var(--green);border-color:var(--green)}
+.chk-item.done .txt{text-decoration:line-through;color:var(--muted)}
+.progress{height:12px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:14px}
+.progress i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
+.prog-txt{font-weight:800;font-family:var(--font);margin-top:8px}
+
+/* Accordion library */
+details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:4px 18px}
+details+details{margin-top:10px}
+summary{min-height:56px;display:flex;align-items:center;gap:10px;font-family:var(--font);font-weight:800;font-size:1.08rem;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .plus{margin-inline-start:auto;color:var(--orange);font-size:1.4rem;line-height:1}
+details[open] summary .plus{transform:rotate(45deg)}
+details .body{padding:0 0 16px;color:var(--muted)}
+details .body b{color:var(--ink)}
+details ul{margin:8px 0;padding-inline-start:22px}
+details li{margin:4px 0}
+
+/* Tables as stacked rows */
+.rows{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.row{display:grid;gap:2px;padding:14px 18px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+@media(min-width:720px){.row{grid-template-columns:170px 1fr 1fr;gap:16px;align-items:center}}
+.row b{font-family:var(--font)}
+.row span{color:var(--muted)}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-inline-end:7px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+
+/* Sales */
+.pitch{background:linear-gradient(150deg,#241016,#14161a 60%);color:#f2f3f5;border-radius:20px;padding:24px;border:1px solid #333845}
+.pitch h3{color:#fff;font-size:1.45rem}
+.pitch p{color:#c6cbd4;margin-top:8px;max-width:44em}
+.pitch ul{margin:14px 0 0;padding-inline-start:22px;color:#d6dae1}
+.pitch li{margin:5px 0}
+.copyblock{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.copyblock h3{font-size:1.05rem;margin-bottom:8px}
+.copyblock .txt{color:var(--muted);white-space:pre-wrap;background:var(--surface2);border:1px dashed var(--line);border-radius:11px;padding:13px}
+footer{margin-top:46px;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:.95rem}
+footer b{color:var(--ink)}
+.big-num{font-family:var(--font);font-size:2rem;font-weight:900;line-height:1.2}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.result-grid .card{text-align:center}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hazard"></div>
+  <div class="hero-in">
+    <div>
+      <div class="brand">
+        <div class="shield" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <div><small>أحمس ١ · السلامة والصحة المهنية</small><b>إعداد حسام حمدي — أخصائي سلامة وصحة مهنية</b></div>
+      </div>
+      <h1>مساعد <span class="hl">أحمس</span> للسلامة<br>الزرار الأحمر مش حماية.. <span class="rd">القفل</span> هو الحماية</h1>
+      <p class="sub">مساعد سلامة باللهجة المصرية، معمول من شغل حقيقي في المصانع: اسأل، بلّغ، قيّم الخطر، واعمل Toolbox Talk قبل الوردية — في ثواني ومن غير تسجيل.</p>
+      <div class="hero-cta">
+        <a class="btn btn-orange" href="#ask">اسأل أحمس دلوقتي</a>
+        <a class="btn btn-ghost" href="#report">بلّغ عن ملاحظة خطرة</a>
+      </div>
+      <div class="chips">
+        <span class="chip">باللهجة المصرية</span>
+        <span class="chip">أدوات فورية في نفس الصفحة</span>
+        <span class="chip">تقارير جاهزة للواتساب</span>
+        <span class="chip">ينفع نسخة باسم شركتك</span>
+      </div>
+    </div>
+    <aside class="hero-card">
+      <span class="tag">نصيحة الوردية</span>
+      <h3 id="tipTitle">قبل ما تمد إيدك.. اسأل نفسك</h3>
+      <p id="tipBody">الماكينة دي معزولة ومقفولة بقفلي أنا؟ لو الإجابة مش «أيوه ومتأكد»، ما تمدش إيدك.</p>
+      <p class="lockline">سلامتك مش اختيار.. دي أمانة عندك لعيالك</p>
+    </aside>
+  </div>
+  <div class="hazard"></div>
+</header>
+
+<nav class="nav" aria-label="أقسام المساعد">
+  <div class="nav-in">
+    <a class="hot" href="#emergency">طوارئ</a>
+    <a href="#ask">اسأل أحمس</a>
+    <a href="#risk">تقييم المخاطر</a>
+    <a href="#report">بلاغ ملاحظة</a>
+    <a href="#toolbox">Toolbox Talk</a>
+    <a href="#checklist">قوائم فحص</a>
+    <a href="#library">مكتبة السلامة</a>
+    <a href="#company">لنسخة شركتك</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- طوارئ -->
+<section id="emergency">
+  <div class="sec-head"><span class="k">أول حاجة</span><h2>لو حصلت مصيبة.. اتصرف صح</h2></div>
+  <p class="sec-sub">في الطوارئ الثواني بتفرق. احفظ الترتيب: أمّن نفسك الأول، بلّغ، وبعدين ساعد في حدود تدريبك. ما تبقاش ضحية تانية.</p>
+  <div class="grid g2">
+    <article class="card emg">
+      <div class="ic ic-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3-2 4.5-2 7a4.5 4.5 0 0 0 9 0c0-1.5-.5-2.5-1.2-3.8C17 8 16 9 15 9c.3-2.3-1-4.7-3-6z"/><path d="M6.5 13.5A5.5 5.5 0 1 0 18 17"/></svg></div>
+      <h3>حريق</h3>
+      <ol>
+        <li><b>فعّل الإنذار</b> واصرخ «حريق» وحدد المكان.</li>
+        <li>لو النار صغيرة وطريق هروبك وراك: طفاية مناسبة وطريقة <b>PASS</b> — اسحب، صوّب على القاعدة، اضغط، حرّك يمين وشمال.</li>
+        <li>لو الدخان كثيف أو النار كبرت: <b>اخلِ فورًا</b>، اقفل الأبواب وراك، وما تستخدمش الأسانسير.</li>
+        <li>اتجمع في نقطة التجمع وبلّغ عن أي حد مفقود.</li>
+      </ol>
+    </article>
+    <article class="card emg">
+      <div class="ic ic-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></div>
+      <h3>صعقة كهربا</h3>
+      <ol>
+        <li><b>ما تلمسش المصاب</b> وهو لسه متصل بالكهربا.</li>
+        <li>افصل التيار من القاطع أو الزرار الرئيسي لو تقدر بأمان.</li>
+        <li>لو ما قدرتش تفصل، ابعده بعازل جاف (خشب/بلاستيك) من غير ما تلمسه.</li>
+        <li>اتصل بالإسعاف، وابدأ إنعاش قلبي لو متدرب والمصاب مش بيتنفس.</li>
+      </ol>
+    </article>
+    <article class="card emg">
+      <div class="ic ic-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 8h12M8 20h8"/><circle cx="12" cy="12" r="10" stroke-dasharray="3 4"/></svg></div>
+      <h3>إصابة أو نزيف</h3>
+      <ol>
+        <li>أمّن المكان واوقف مصدر الخطر (ماكينة/كهربا/سقوط).</li>
+        <li>نزيف: <b>اضغط مباشرة</b> بشاش أو قماش نظيف وارفع العضو لو أمكن.</li>
+        <li>ما تحركش مصاب اشتباه كسر في الضهر أو الرقبة إلا لو في خطر أكبر.</li>
+        <li>اطلب الإسعاف وحد يرشدها للمكان، وحافظ على المصاب دافي وواعي.</li>
+      </ol>
+    </article>
+    <article class="card emg">
+      <div class="ic ic-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4M10 3v6l-5 9a2.4 2.4 0 0 0 2.1 3.6h9.8A2.4 2.4 0 0 0 19 18l-5-9V3"/><path d="M7.5 15h9"/></svg></div>
+      <h3>تسريب كيميائي أو غاز</h3>
+      <ol>
+        <li>ابعد عكس اتجاه الهوا، وما تدخلش منطقة التسريب من غير مهمات وقياس.</li>
+        <li>بلّغ فورًا وحدد المادة لو معروفة من الملصق أو الـ<b>SDS</b>.</li>
+        <li>امنع أي مصدر اشتعال لو المادة قابلة للاشتعال.</li>
+        <li>اتعرضت للمادة؟ اغسل بميه كتير واستخدم دش الطوارئ واطلب إسعاف.</li>
+      </ol>
+    </article>
+  </div>
+  <div class="callrow">
+    <a class="call fire" href="tel:180"><span>180</span><small>المطافي</small></a>
+    <a class="call" href="tel:123"><span>123</span><small>الإسعاف</small></a>
+    <a class="call" href="tel:122"><span>122</span><small>النجدة</small></a>
+  </div>
+</section>
+
+<!-- اسأل أحمس -->
+<section id="ask">
+  <div class="sec-head"><span class="k">المساعد</span><h2>اسأل أحمس</h2></div>
+  <p class="sec-sub">اكتب سؤالك زي ما بتتكلم: «أقفل الماكينة إزاي؟» أو «أنهي طفاية للكهربا؟» وهتلاقي إجابة عملية خطوة بخطوة.</p>
+  <div class="askbox">
+    <h3>عايز تعرف إيه قبل ما تشتغل؟</h3>
+    <p class="hint">إجابات إرشادية سريعة من بنك معرفة أحمس — إجراءات شركتك وتعليمات المصنّع هي المرجع النهائي دايمًا.</p>
+    <form class="askrow" id="askForm">
+      <input id="askInput" type="search" placeholder="مثال: إزاي أعمل عزل وقفل LOTO؟" aria-label="سؤالك لأحمس">
+      <button class="btn btn-orange" type="submit">جاوبني</button>
+    </form>
+    <div class="suggest" id="suggest"></div>
+    <div class="answer" id="answer" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- تقييم المخاطر -->
+<section id="risk">
+  <div class="sec-head"><span class="k">أداة ١</span><h2>حاسبة تقييم المخاطر 5×5</h2></div>
+  <p class="sec-sub">دوس على الخلية اللي بتقابل احتمال حدوث الخطر × شدة نتيجته. الرقم هيقولك: تشتغل، ولا تتحكم الأول، ولا توقف الشغل خالص.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>المصفوفة</h3>
+      <p>الصفوف: شدة النتيجة من فوق (كارثية) لتحت (بسيطة). الأعمدة: احتمال الحدوث من الشمال (نادر) لليمين (مؤكد تقريبًا).</p>
+      <div class="matrix" id="matrix" role="group" aria-label="مصفوفة المخاطر"></div>
+      <div class="axis"><span>احتمال نادر ←</span><span>→ احتمال مؤكد</span></div>
+      <div class="riskres" id="riskRes" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <h3>إزاي تقراها؟</h3>
+      <ul style="margin:8px 0;padding-inline-start:22px;color:var(--muted)">
+        <li><b style="color:var(--ink)">1–4 أخضر:</b> خطر مقبول، كمّل مع الالتزام بالإجراءات.</li>
+        <li><b style="color:var(--ink)">5–9 أصفر:</b> محتاج ضوابط إضافية ومتابعة.</li>
+        <li><b style="color:var(--ink)">10–16 برتقالي:</b> خطر عالي — ما تبدأش إلا بعد تخفيضه بضوابط واضحة ومسؤول محدد.</li>
+        <li><b style="color:var(--ink)">17–25 أحمر:</b> وقف الشغل فورًا لحد ما الخطر ينزل لمستوى مقبول.</li>
+      </ul>
+      <p style="margin-top:10px">رتّب ضوابطك من الأقوى: <b style="color:var(--ink)">إلغاء الخطر ← استبدال ← ضوابط هندسية ← إجراءات إدارية ← مهمات وقاية</b>. المهمات آخر خط دفاع، مش أوله.</p>
+    </div>
+  </div>
+</section>
+
+<!-- بلاغ -->
+<section id="report">
+  <div class="sec-head"><span class="k">أداة ٢</span><h2>مولّد بلاغ ملاحظة خطرة / حادث وشيك</h2></div>
+  <p class="sec-sub">الحادث الوشيك (Near Miss) هو إنذار مجاني قبل ما حد يتعور. املا الخانات وخد بلاغ مرتب جاهز للنسخ أو الواتساب أو التنزيل.</p>
+  <div class="grid g2">
+    <div class="card">
+      <label class="f">نوع البلاغ
+        <select id="rType">
+          <option>ملاحظة خطرة</option><option>حادث وشيك (Near Miss)</option>
+          <option>إصابة عمل</option><option>تسريب / انسكاب</option><option>عطل معدّة أو وسيلة حماية</option>
+        </select></label>
+      <label class="f">المكان بالظبط <input id="rPlace" placeholder="مثال: خط التعبئة — جنب ماكينة ٤"></label>
+      <label class="f">القسم / الوردية <input id="rDept" placeholder="مثال: الإنتاج — وردية ب"></label>
+      <label class="f">إيه اللي شفته؟ <textarea id="rDesc" placeholder="اوصف الخطر زي ما هو: إيه، فين، ومين ممكن يتأذى"></textarea></label>
+      <label class="f">عملت إيه فورًا؟ <input id="rAction" placeholder="مثال: وقفت الماكينة وبلّغت المشرف"></label>
+      <div class="grid g2" style="gap:12px">
+        <label class="f">درجة الخطورة
+          <select id="rSev"><option>عالية — تدخل فوري</option><option selected>متوسطة</option><option>منخفضة</option></select></label>
+        <label class="f">اسم المُبلّغ (اختياري) <input id="rName" placeholder="اسمك"></label>
+      </div>
+      <div class="btnrow"><button class="btn-sm btn-fill" id="rGen" type="button">اعمل البلاغ</button></div>
+    </div>
+    <div class="card">
+      <h3>البلاغ الجاهز</h3>
+      <div class="out" id="rOut">امّلا الخانات ودوس «اعمل البلاغ».. هيظهر هنا مرتب وجاهز للإرسال.</div>
+      <div class="btnrow">
+        <button class="btn-sm" id="rCopy" type="button">انسخ البلاغ</button>
+        <a class="btn-sm btn-green" id="rWa" href="#" target="_blank" rel="noopener">ابعت واتساب</a>
+        <button class="btn-sm" id="rDl" type="button">نزّل ملف نصي</button>
+      </div>
+      <p style="margin-top:12px">قاعدة أحمس: <b style="color:var(--ink)">بلّغ عن الخطر، مش عن الشخص.</b> الهدف نصلّح النظام قبل ما يعور حد.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Toolbox -->
+<section id="toolbox">
+  <div class="sec-head"><span class="k">أداة ٣</span><h2>مولّد Toolbox Talk — حديث سلامة ٥ دقايق</h2></div>
+  <p class="sec-sub">اختار موضوع الوردية وخد كلام جاهز تقوله بصوتك: هوك يشد، ٣ نقاط عملية، وسؤال يفتح كلام الفريق.</p>
+  <div class="grid g2">
+    <div class="card">
+      <label class="f">موضوع النهاردة
+        <select id="tTopic"></select></label>
+      <label class="f">اسم القسم / الفريق <input id="tTeam" placeholder="مثال: فريق الصيانة"></label>
+      <div class="btnrow"><button class="btn-sm btn-fill" id="tGen" type="button">جهّز الكلام</button>
+      <button class="btn-sm" id="tRandom" type="button">اختارلي موضوع</button></div>
+    </div>
+    <div class="card">
+      <h3>كلامك جاهز</h3>
+      <div class="out" id="tOut">اختار موضوع ودوس «جهّز الكلام».</div>
+      <div class="btnrow"><button class="btn-sm" id="tCopy" type="button">انسخ الكلام</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- Checklist -->
+<section id="checklist">
+  <div class="sec-head"><span class="k">أداة ٤</span><h2>قوائم فحص قبل الشغل</h2></div>
+  <p class="sec-sub">اختار نوع الشغل وعلّم على كل بند بعد ما تتأكد منه بنفسك على أرض الواقع — مش من المكتب. القائمة لوردية الشغل دي بس.</p>
+  <div class="card">
+    <label class="f">نوع الشغل
+      <select id="cType"></select></label>
+    <div id="cItems"></div>
+    <div class="progress"><i id="cBar"></i></div>
+    <p class="prog-txt" id="cProg" aria-live="polite"></p>
+    <div class="btnrow">
+      <button class="btn-sm" id="cCopy" type="button">انسخ نتيجة الفحص</button>
+      <button class="btn-sm" id="cReset" type="button">ابدأ من الأول</button>
+    </div>
+  </div>
+</section>
+
+<!-- مؤشرات -->
+<section id="kpi">
+  <div class="sec-head"><span class="k">أداة ٥</span><h2>حاسبة مؤشرات السلامة LTIFR / TRIR</h2></div>
+  <p class="sec-sub">أرقام بتتكلم في الاجتماعات والتقارير. دخّل بيانات الفترة وخد المؤشرين بمعادلتهم واضحة.</p>
+  <div class="grid g2">
+    <div class="card">
+      <label class="f">عدد إصابات مضيّعة للوقت (LTI) <input id="kLti" type="number" min="0" inputmode="numeric" placeholder="مثال: 2"></label>
+      <label class="f">إجمالي الحوادث القابلة للتسجيل <input id="kTri" type="number" min="0" inputmode="numeric" placeholder="مثال: 5"></label>
+      <label class="f">إجمالي ساعات العمل في الفترة <input id="kHours" type="number" min="0" inputmode="numeric" placeholder="مثال: 450000"></label>
+      <div class="btnrow"><button class="btn-sm btn-fill" id="kGen" type="button">احسب</button></div>
+    </div>
+    <div>
+      <div class="result-grid">
+        <div class="card"><p>LTIFR</p><p class="big-num" id="kLtifr">—</p><p>لكل مليون ساعة عمل</p></div>
+        <div class="card"><p>TRIR</p><p class="big-num" id="kTrir">—</p><p>لكل ٢٠٠ ألف ساعة عمل</p></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <p><b style="color:var(--ink)">المعادلة:</b> LTIFR = (إصابات مضيّعة للوقت × 1,000,000) ÷ ساعات العمل. وTRIR = (الحوادث القابلة للتسجيل × 200,000) ÷ ساعات العمل.</p>
+        <p style="margin-top:8px">افتكر: الرقم الصفر حلو، بس الأهم منه بلاغات الحوادث الوشيكة اللي بتمنع الرقم الجاي.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- مكتبة -->
+<section id="library">
+  <div class="sec-head"><span class="k">مرجع سريع</span><h2>مكتبة أحمس للسلامة</h2></div>
+  <p class="sec-sub">أهم المواضيع اللي بتقابلها في المصنع، مختصرة في اللي يتعمل فعلًا. دوس على الموضوع يفتح.</p>
+  <div id="libList"></div>
+
+  <h3 style="font-size:1.3rem;margin:30px 0 12px">أنهي طفاية لأنهي نار؟</h3>
+  <div class="rows">
+    <div class="row"><b><span class="dot" style="background:#d92d20"></span>ميه</b><span>خشب وورق وقماش (A)</span><span>ممنوع على الكهربا والزيوت والسوائل المشتعلة</span></div>
+    <div class="row"><b><span class="dot" style="background:#f5e6c8"></span>رغوة Foam</b><span>سوائل مشتعلة ومواد صلبة (A/B)</span><span>ممنوع على الكهربا الحية</span></div>
+    <div class="row"><b><span class="dot" style="background:#2e90fa"></span>بودرة جافة</b><span>متعددة الاستخدام (A/B/C) وكهربا</span><span>بتعمل فوضى وبتحجب الرؤية — اخرج بعدها</span></div>
+    <div class="row"><b><span class="dot" style="background:#171a1f"></span>CO₂</b><span>كهربا ومعدات إلكترونية</span><span>ما تمسكش البوق بإيدك — بيتلج وبيحرق بالبرودة</span></div>
+    <div class="row"><b><span class="dot" style="background:#fdb022"></span>كيميائية رطبة</b><span>زيوت ودهون المطابخ (K/F)</span><span>للمطابخ التجارية تحديدًا</span></div>
+  </div>
+  <p style="color:var(--muted);margin-top:10px">الملصق اللي على الطفاية هو الحكم الأخير. وافتكر <b style="color:var(--ink)">PASS</b>: اسحب المسمار، صوّب على قاعدة النار، اضغط المقبض، حرّك يمين وشمال. وطريق هروبك دايمًا ورا ضهرك.</p>
+
+  <h3 style="font-size:1.3rem;margin:30px 0 12px">مهمات الوقاية حسب الشغلانة</h3>
+  <div class="rows">
+    <div class="row"><b>شغل عام في المصنع</b><span>خوذة، حذاء أمان، نظارة، سدادات أذن حسب الضوضاء</span><span>الفيست العاكس في أماكن حركة المعدات</span></div>
+    <div class="row"><b>لحام وقطع</b><span>قناع لحام، جوانتي جلد، مريلة، حذاء أمان</span><span>تصريح شغل ساخن ومراقب حريق</span></div>
+    <div class="row"><b>مواد كيميائية</b><span>جوانتي مقاوم للمادة، نظارة محكمة، كمامة/قناع حسب SDS</span><span>راجع نشرة السلامة قبل ما تفتح العبوة</span></div>
+    <div class="row"><b>شغل على ارتفاع</b><span>حزام أمان كامل، خطاف مزدوج، خوذة بحزام ذقن</span><span>نقطة تثبيت معتمدة فوق مستوى الشغل</span></div>
+    <div class="row"><b>كهربا</b><span>جوانتي عازل بدرجة مناسبة، أدوات معزولة، نظارة</span><span>العزل والقفل قبل أي لمس — واختبر غياب الجهد</span></div>
+    <div class="row"><b>أتربة وأبخرة</b><span>كمامة بفلتر مناسب لنوع الملوث (مش أي كمامة)</span><span>اختبار إحكام على الوش قبل الشغل</span></div>
+  </div>
+</section>
+
+<!-- للشركات -->
+<section id="company">
+  <div class="sec-head"><span class="k">من أحمس ١</span><h2>نسخة باسم شركتك؟</h2></div>
+  <div class="pitch">
+    <h3>مساعد سلامة على مقاس مصنعك، مش قالب عام</h3>
+    <p>اللي شفته ده النسخة العامة. نسخة شركتك بتتبني على مخاطرها الحقيقية وإجراءاتها الداخلية، وبتوصل لكل عامل على موبايله باللهجة اللي بيفهمها.</p>
+    <ul>
+      <li>بنك معرفة من إجراءات شركتك وتصاريحها وأماكنها الخطرة</li>
+      <li>بلاغات ملاحظات وحوادث وشيكة بصيغة موحدة توصل للإدارة</li>
+      <li>قوائم فحص وToolbox Talks جاهزة لكل قسم ووردية</li>
+      <li>هوية بصرية باسم شركتك وشعارها، وتحديثات مع كل إجراء جديد</li>
+    </ul>
+    <div class="btnrow">
+      <button class="btn-sm btn-fill" type="button" data-copy="salesMsg">انسخ رسالة عرض للشركات</button>
+    </div>
+  </div>
+
+  <h3 style="font-size:1.3rem;margin:28px 0 6px">جاهز للنشر يا حسام</h3>
+  <p class="sec-sub">كابشنات ورسائل مكتوبة بصوتك، انسخ وانشر على طول.</p>
+  <div class="grid g3">
+    <div class="copyblock">
+      <h3>كابشن ستوري</h3>
+      <p class="txt" id="capStory">الزرار الأحمر مش حماية.. القفل هو الحماية 🔒
+عملت «مساعد أحمس للسلامة» — اسأل، بلّغ، واعرف تتصرف قبل ما الخطر يعور حد.
+سلامتك مش اختيار 💪</p>
+      <div class="btnrow"><button class="btn-sm" type="button" data-copy="capStory">انسخ</button></div>
+    </div>
+    <div class="copyblock">
+      <h3>بوست فيسبوك</h3>
+      <p class="txt" id="capFb">بعد سنين شغل في السلامة والصحة المهنية، جمعت خبرة المصنع في مكان واحد: «مساعد أحمس للسلامة».
+
+✅ اسأل باللهجة المصرية وخد إجابة خطوة بخطوة
+✅ بلّغ عن ملاحظة خطرة أو حادث وشيك في ثواني
+✅ قيّم المخاطر واعمل Toolbox Talk قبل الوردية
+
+الهدف واحد: كل عامل يرجع بيته سليم لعياله.
+إيه أول سؤال هتسأله لأحمس؟ 👇</p>
+      <div class="btnrow"><button class="btn-sm" type="button" data-copy="capFb">انسخ</button></div>
+    </div>
+    <div class="copyblock">
+      <h3>رسالة عرض لشركة</h3>
+      <p class="txt" id="salesMsg">السلام عليكم، مع حضرتك حسام حمدي — أخصائي سلامة وصحة مهنية.
+
+طوّرت «مساعد أحمس للسلامة»: أداة عربية باللهجة المصرية بتساعد العمال والمشرفين في الإجابة الفورية عن أسئلة السلامة، بلاغات الملاحظات والحوادث الوشيكة، قوائم الفحص، وأحاديث السلامة قبل الوردية.
+
+أقدر أجهز نسخة باسم شركتكم مبنية على إجراءاتكم ومخاطر مواقعكم. لو مناسب، أعرض على حضرتك نسخة تجريبية في مكالمة قصيرة.
+
+شكرًا لوقت حضرتك.</p>
+      <div class="btnrow"><button class="btn-sm" type="button" data-copy="salesMsg">انسخ</button></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><b>مساعد أحمس للسلامة</b> — إعداد حسام حمدي، أخصائي سلامة وصحة مهنية، ضمن أحمس ١.</p>
+  <p style="margin-top:6px">المحتوى إرشادي للتوعية والتدريب، ولا يغني عن إجراءات شركتك الداخلية، وتصاريح الشغل المعتمدة، وتعليمات مصنّع المعدات، وتدريبك الرسمي. في الطوارئ: مطافي 180 · إسعاف 123 · نجدة 122.</p>
+</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
+function copyText(txt,msg){
+  function done(){toast(msg||"اتنسخ.. جاهز للصق")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback()})}
+  else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("النسخ ما نفعش — حدد النص وانسخه يدوي")}document.body.removeChild(ta)}
+}
+document.querySelectorAll("[data-copy]").forEach(function(b){
+  b.addEventListener("click",function(){var el=$(b.getAttribute("data-copy"));if(el)copyText(el.textContent.trim())});
+});
+
+/* نصيحة الوردية — تتغير كل يوم */
+var tips=[
+ ["قبل ما تمد إيدك.. اسأل نفسك","الماكينة دي معزولة ومقفولة بقفلي أنا؟ لو الإجابة مش «أيوه ومتأكد»، ما تمدش إيدك."],
+ ["الحادث الوشيك إنذار مجاني","المرة دي عدت على خير.. المرة الجاية ممكن ما تعديش. بلّغ عنه كأنه حصل فعلًا."],
+ ["الخوذة مش ديكور","خوذة من غير حزام، أو مشققة، أو وقعت من ارتفاع قبل كده = مش حماية. بدّلها."],
+ ["الاستعجال أغلى من التأخير","٥ دقايق توفير ممكن تكلفك عمر. الشغل بيستنى، جسمك ما بيتصلحش بقطع غيار."],
+ ["شفت خطر وسكت؟","السكوت مشاركة. بلّغ عن الخطر مش عن الشخص، وخلّي غيرك يرجع بيته سليم."],
+ ["ممرات الطوارئ مش مخزن","الكرتونة اللي سدت مخرج النهاردة ممكن تكون سبب كارثة بكرة. خلّي المخرج فاضي دايمًا."],
+ ["إيدك أغلى من أي قطعة","حاجز الحماية اتشال؟ وقف وبلّغ. ما فيش إنتاج يستاهل صباع."]
+];
+var dayIdx=Math.floor(Date.now()/86400000)%tips.length;
+$("tipTitle").textContent=tips[dayIdx][0];$("tipBody").textContent=tips[dayIdx][1];
+
+/* ===== بنك معرفة اسأل أحمس ===== */
+var KB=[
+ {t:"العزل والقفل LOTO — خطوة بخطوة",k:["loto","عزل","قفل","قفلت","طاقه","ماكينه","صيانه","زرار احمر"],
+  s:["بلّغ كل المتأثرين إن الماكينة هتقف وتتعزل.","اوقف الماكينة بالطريقة الطبيعية.","اعزل كل مصادر الطاقة: كهربا، هوا مضغوط، هيدروليك، بخار، وطاقة مخزنة في نوابض أو أجزاء مرفوعة.","حط قفلك الشخصي وبطاقتك على كل نقطة عزل — قفل واحد لكل شخص شغال.","فرّغ الطاقة المخزنة: نزّل الأجزاء المرفوعة وفرّغ الضغط.","اتحقق: جرّب تشغّل من زرار التشغيل واختبر غياب الجهد — لو ما اشتغلتش، انت في أمان."],
+  w:"الزرار الأحمر (E-Stop) مش عزل. والقفل اللي مش قفلك ما يحميكش — ما تشتغلش بقفل غيرك أبدًا."},
+ {t:"أنهي طفاية؟ وإزاي تستخدمها؟",k:["طفايه","حريق","نار","اطفي","pass","كهربا نار"],
+  s:["حدد نوع النار الأول: خشب وورق = ميه أو بودرة. سوائل مشتعلة = رغوة أو بودرة. كهربا = CO₂ أو بودرة جافة. زيوت مطبخ = كيميائية رطبة.","ممنوع الميه على الكهربا أو الزيت المشتعل.","طريقة PASS: اسحب المسمار، صوّب على قاعدة اللهب، اضغط المقبض، حرّك يمين وشمال.","خلي طريق هروبك ورا ضهرك دايمًا، ولو النار ما طفتش في أول محاولة أو الدخان زاد: اخلِ وبلّغ."],
+  w:"الطفاية للنار الصغيرة في أولها بس. حياتك أغلى من أي معدة."},
+ {t:"الشغل على ارتفاع",k:["ارتفاع","سقاله","سلم","حزام","سقوط","سطح"],
+  s:["افحص السقالة/السلم قبل ما تطلع: ثبات، درابزين، ألواح سليمة، وبطاقة فحص سارية.","البس حزام أمان كامل واربطه في نقطة تثبيت معتمدة فوقك، مش في السقالة نفسها إلا لو مصممة لكده.","ما تشتغلش فوق ناس، وامنع سقوط العدة: اربطها أو حطها في شنطة.","رياح شديدة أو مطر أو إضاءة ضعيفة = وقف الشغل.","السلم للوصول المؤقت بس، مش مكان شغل طويل — و3 نقاط تماس دايمًا."],
+  w:"السقوط من مترين ممكن يقتل. الحزام اللي مش مربوط زي اللي مش لابسه."},
+ {t:"الأماكن المغلقة (خزانات، حفر، مجاري)",k:["مغلق","خزان","حفره","مجرى","غاز","اكسجين","دخول"],
+  s:["ممنوع الدخول من غير تصريح شغل مكان مغلق ساري.","قياس غازات قبل الدخول وباستمرار: أكسجين بين 19.5% و23.5%، وغازات سامة وقابلة للاشتعال تحت حدودها.","تهوية ميكانيكية شغالة طول الشغل.","مراقب بره طول الوقت، على اتصال بيك، وممنوع يدخل ينقذك بنفسه.","خطة إنقاذ ومعداتها جاهزة قبل الدخول: حزام وحبل وونش."],
+  w:"أغلب وفيات الأماكن المغلقة من المنقذين اللي دخلوا من غير تجهيز. ما تبقاش الضحية التانية."},
+ {t:"سلامة الكهربا",k:["كهربا","صعق","جهد","كابل","لوحه","قاطع"],
+  s:["اعتبر أي سلك حي لحد ما تختبر بنفسك غياب الجهد بجهاز سليم.","اعزل واقفل وحط بطاقة قبل أي شغل (LOTO).","كابل مكشوف أو عازل مقطوع = وقف وبلّغ، ما تلفش عليه شريط وخلاص.","ما تشتغلش على كهربا وإيدك أو الأرض مبلولة.","الشغل على لوحات حية لمتخصصين مؤهلين وبمهمات عازلة وتصريح بس."],
+  w:"الكهربا ما بتتشافش وما بتتشمش. الاختبار قبل اللمس مش رفاهية."},
+ {t:"الرافعة الشوكية (الفوركلفت)",k:["فوركلفت","رافعه","شوكيه","كلارك","حموله"],
+  s:["ممنوع السواقة من غير تدريب وتصريح ساري.","افحص قبل الوردية: فرامل، كلاكس، كاوتش، شوك، تسريبات.","امشِ بالحمولة واطية ومايلة لورا، وما ترفعش حد على الشوك أبدًا.","المشاة ليهم الأولوية — هدّي عند التقاطعات ودوّس كلاكس.","ما تزودش عن الحمولة المقدرة على لوحة المعدة."],
+  w:"نقطة عمياء واحدة حوالين الفوركلفت كفاية تدهس زميلك. بص حواليك قبل ما تتحرك."},
+ {t:"المواد الكيميائية ونشرة السلامة SDS",k:["كيميائي","كيماويات","sds","نشرة","حمض","مذيب","تسريب ماده"],
+  s:["قبل ما تفتح أي عبوة: اقرا الملصق ونشرة السلامة SDS — المخاطر، المهمات، والإسعافات.","ما تخلطش مواد من عندك، وما تنقلش مادة لعبوة من غير ملصق.","البس المهمات المحددة في النشرة: جوانتي مقاوم للمادة ونظارة محكمة على الأقل.","اعرف مكان دش الطوارئ وغسيل العين قبل ما تبدأ.","انسكاب؟ ابعد الناس، امنع الانتشار، وبلّغ — ما تغسلش بمية إلا لو النشرة قالت كده."],
+  w:"عبوة من غير ملصق = مادة مجهولة = ما تلمسهاش وبلّغ."},
+ {t:"تصريح الشغل (Permit to Work)",k:["تصريح","برمت","permit","شغل ساخن","لحام تصريح"],
+  s:["الشغل الخطر (ساخن، ارتفاع، مكان مغلق، كهربا) ما يبدأش من غير تصريح ساري.","التصريح بيحدد: الشغل، المكان، المخاطر، الضوابط، مين الشغال، ومين المعتمد، ومدة الصلاحية.","اقرا التصريح قبل ما تمضي — توقيعك يعني فهمت والتزمت.","اتغيرت الظروف أو خلصت المدة؟ وقف وجدّد التصريح.","اقفل التصريح بعد الشغل وبلّغ إن المكان رجع آمن."],
+  w:"التصريح مش ورقة للإدارة.. ده عقد حماية ليك انت قبل أي حد."},
+ {t:"الإجهاد الحراري وضربة الشمس",k:["حر","شمس","حراري","عطش","دوخه","صيف"],
+  s:["اشرب ميه بانتظام قبل ما تعطش، خصوصًا في الشغل البدني والحر.","خد راحات في الضل، وزوّدها مع ارتفاع الحرارة.","علامات الخطر: دوخة، غثيان، صداع، توقف العرق، جلد سخن — دي بداية ضربة شمس.","المصاب: انقله للضل، برّد جسمه بميه وفوط مبلولة، واطلب إسعاف فورًا.","ما تسيبش زميلك يكمل وهو دايخ — وقفه انت."],
+  w:"ضربة الشمس ممكن تقتل في ساعة. الميه والضل والراحة مش دلع."},
+ {t:"مهمات الوقاية PPE",k:["مهمات","خوذه","نظاره","جوانتي","كمامه","فيست","وقايه","ppe"],
+  s:["المهمات آخر خط دفاع بعد إلغاء الخطر والضوابط الهندسية والإدارية.","اختار المهمة المناسبة للخطر: جوانتي القماش ما يحميش من الكيماويات ولا القطع.","المقاس والإحكام مهمين: كمامة مش محكمة = حماية وهمية.","افحص مهماتك قبل كل وردية وبدّل التالف فورًا.","خوذة وقعت من ارتفاع أو اتخبطت جامد = تتبدل حتى لو شكلها سليم."],
+  w:"لابس مهمات غلط أخطر من مش لابس — بيديك إحساس كداب بالأمان."},
+ {t:"حواجز حماية الماكينات",k:["حاجز","حماية ماكينه","غطا","سير","ترس","جزء متحرك"],
+  s:["أي جزء متحرك ممكن يشد هدوم أو صباع لازم يكون عليه حاجز ثابت.","حاجز اتشال للصيانة؟ يرجع قبل التشغيل، والماكينة ما تشتغلش من غيره.","ممنوع تعطيل حساسات الأمان أو مفاتيح الحواجز بأي حيلة.","هدوم واسعة، شعر سايب، سلاسل وخواتم جنب أجزاء دوارة = خطر شد وسحب.","شفت حاجز ناقص؟ وقف وبلّغ — ما تستناش الحادثة."],
+  w:"الماكينة ما بتعرفش تفرق بين قطعة الشغل وصباعك."},
+ {t:"الرفع اليدوي وحمل الأوزان",k:["رفع","حمل","ضهر","وزن","تقيل","مناوله"],
+  s:["قيّم الحمل الأول: تقيل؟ كبير؟ ممكن يتقسم أو يتنقل بعربية/رافعة؟","اثنِ ركبك وخلي ضهرك مستقيم، والحمل قريب من جسمك.","ما تلفش بجسمك وانت شايل — لف برجليك.","اطلب مساعدة زميل في الأحمال التقيلة أو الغريبة الشكل.","ألم في الضهر متكرر؟ بلّغ بدري قبل ما يبقى إصابة مزمنة."],
+  w:"ضهرك واحد وما لوش قطع غيار. الميكانيكا الصح أرخص من العلاج."},
+ {t:"الضوضاء وحماية السمع",k:["ضوضاء","سمع","ودان","صوت عالي","سدادات"],
+  s:["لو لازم تزعق عشان زميلك اللي جنبك يسمعك، الضوضاء غالبًا فوق الحد الآمن.","البس سدادات أو سماعات الحماية طول التعرض، مش وقت ما تفتكر.","السدادات لازم تدخل صح وتقفل القناة — نص دخول = نص حماية.","فقدان السمع من الضوضاء تدريجي وما بيرجعش.","بلّغ عن أي مصدر ضوضاء جديد أو أعلى من المعتاد."],
+  w:"ودانك مش هتوجعك وانت بتخسر سمعك.. هتكتشف بعد سنين."},
+ {t:"الانزلاق والتعثر والسقوط على نفس المستوى",k:["انزلاق","تعثر","وقع","ارض","زيت على الارض","ممر"],
+  s:["انسكاب على الأرض = نضّف أو حاصره وعلّم عليه فورًا، ما تستناش عامل النضافة.","الممرات ومخارج الطوارئ فاضية دايمًا — مش مخزن مؤقت.","كابلات وخراطيم عبر الممرات تتغطى أو تترفع.","إضاءة ضعيفة أو أرض مكسورة؟ بلّغ وعلّم المكان.","حذاء أمان بنعل مانع للانزلاق في الأماكن المبلولة والزيتية."],
+  w:"أكتر إصابات المصانع من وقعات «بسيطة» على أرض مستوية. البسيط بيكسر."},
+ {t:"الحادث الوشيك Near Miss — ليه نبلّغ؟",k:["وشيك","near miss","كان هيحصل","عدت على خير","بلاغ"],
+  s:["الحادث الوشيك: حدث كان ممكن يعور حد بس عدّى على خير المرة دي.","كل حادث وشيك هو درس مجاني — نفس الظروف بكرة ممكن تخلص بإصابة.","بلّغ من غير خوف: الهدف إصلاح النظام مش معاقبة الشخص.","اوصف: إيه حصل، فين، وإيه اللي منع الإصابة المرة دي.","استخدم مولّد البلاغ اللي تحت في الصفحة وابعته في دقيقة."],
+  w:"اللي ما بيبلغش عن الوشيك، بيستنى الحقيقي."},
+ {t:"تحليل سلامة المهمة JSA",k:["jsa","تحليل","مهمه","خطوات الشغل","تقييم مهمه"],
+  s:["قسّم الشغلانة لخطوات صغيرة بالترتيب.","لكل خطوة اسأل: إيه الخطر؟ مين ممكن يتأذى؟ وإزاي؟","حدد ضوابط لكل خطر قبل ما تبدأ، ورتّبها من الأقوى للأضعف.","راجع التحليل مع الفريق اللي هيشتغل فعلًا — هم أعرف الناس بالشغلانة.","اتغيرت الطريقة أو المعدة؟ حدّث التحليل قبل الشغل."],
+  w:"٥ دقايق تفكير قبل الشغلانة بتوفر شهور علاج بعدها."},
+ {t:"الإخلاء ونقطة التجمع",k:["اخلاء","تجمع","انذار","مخرج","هروب"],
+  s:["اسمع الإنذار؟ اوقف شغلك بأمان واتجه لأقرب مخرج طوارئ — ما تجمعش حاجتك.","ما تستخدمش الأسانسير، واقفل الأبواب وراك عشان تبطأ الدخان.","ساعد الزوار وذوي الاحتياجات الخاصة حسب خطة موقعك.","روح نقطة التجمع وبلّغ المشرف بوجودك وبأي حد شفته متأخر.","ما ترجعش المبنى إلا بإذن مسؤول الطوارئ."],
+  w:"التدريب على الإخلاء مش تمثيلية.. ده بروفة لليوم اللي هتحتاجه بجد."},
+ {t:"العمل منفردًا والورديات الليلية",k:["لوحدي","منفرد","ليل","ورديه ليليه","نوم"],
+  s:["الشغل الخطر منفردًا ممنوع: أماكن مغلقة، كهربا حية، ارتفاعات.","اتفق على وسيلة ومواعيد اطمئنان مع مشرفك لو شغال لوحدك.","التعب بيضعف التركيز ورد الفعل زي الكحول بالظبط — نام كويس قبل الوردية.","إضاءة كافية ووسيلة اتصال شغالة شرط قبل ما تبدأ.","حاسس إنك مش مركز؟ وقف الشغل الخطر وبلّغ — دي شجاعة مش ضعف."],
+  w:"أخطر وردية هي اللي بتشتغلها وانت ميت من التعب."}
+];
+function norm(s){return (s||"").toLowerCase().replace(/[ً-ٟ]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")}
+function answerAsk(q){
+  var nq=norm(q),best=null,bestScore=0;
+  KB.forEach(function(item){
+    var score=0;
+    item.k.forEach(function(k){if(nq.indexOf(norm(k))>-1)score+=norm(k).length});
+    if(nq.indexOf(norm(item.t.split("—")[0]))>-1)score+=6;
+    if(score>bestScore){bestScore=score;best=item}
+  });
+  var box=$("answer");box.classList.add("show");
+  if(!best||bestScore===0){
+    box.innerHTML="<h4>سؤالك وصل يا بطل</h4><p style='color:#d6dae1'>لسه ما عنديش إجابة جاهزة للسؤال ده في بنك أحمس. جرّب كلمات زي: عزل وقفل، طفاية، ارتفاع، مكان مغلق، كهربا، فوركلفت، تصريح شغل، حادث وشيك.</p><div class='warn'>لو الموضوع خطر حاضر دلوقتي: وقف الشغل وبلّغ مشرفك فورًا — ما تستناش إجابة من صفحة.</div>";
+    return;
+  }
+  var lis=best.s.map(function(s){return "<li>"+s+"</li>"}).join("");
+  box.innerHTML="<h4>"+best.t+"</h4><ol>"+lis+"</ol><div class='warn'>"+best.w+"</div>";
+}
+$("askForm").addEventListener("submit",function(e){e.preventDefault();var v=$("askInput").value.trim();if(v)answerAsk(v)});
+var sugg=["إزاي أعمل عزل وقفل LOTO؟","أنهي طفاية للكهربا؟","الشغل على ارتفاع","دخول خزان","تصريح شغل ساخن","حادث وشيك","إجهاد حراري","فوركلفت"];
+sugg.forEach(function(s){
+  var b=document.createElement("button");b.type="button";b.textContent=s;
+  b.addEventListener("click",function(){$("askInput").value=s;answerAsk(s)});
+  $("suggest").appendChild(b);
+});
+
+/* ===== مصفوفة المخاطر ===== */
+var matrix=$("matrix");
+for(var sev=5;sev>=1;sev--){
+  for(var lik=1;lik<=5;lik++){
+    (function(sev,lik){
+      var score=sev*lik;
+      var b=document.createElement("button");b.type="button";b.textContent=score;
+      b.className=score<=4?"m-g":score<=9?"m-y":score<=16?"m-o":"m-r";
+      b.setAttribute("aria-label","شدة "+sev+" احتمال "+lik+" نتيجة "+score);
+      b.addEventListener("click",function(){
+        matrix.querySelectorAll("button").forEach(function(x){x.classList.remove("sel")});
+        b.classList.add("sel");
+        var res=$("riskRes");res.classList.add("show");
+        var level,action,bg;
+        if(score<=4){level="خطر مقبول";action="كمّل الشغل مع الالتزام بالإجراءات والمهمات، وراقب أي تغيير.";bg="var(--green-soft)"}
+        else if(score<=9){level="خطر متوسط";action="حط ضوابط إضافية قبل أو أثناء الشغل، وحدد مسؤول وموعد متابعة.";bg="var(--yellow-soft)"}
+        else if(score<=16){level="خطر عالي";action="ما تبدأش إلا بعد تخفيض الخطر بضوابط واضحة واعتماد مشرف. فكّر في بديل أأمن.";bg="var(--orange-soft)"}
+        else{level="خطر غير مقبول — وقف";action="وقف الشغل فورًا. الخطر لازم ينزل لمستوى مقبول بضوابط قوية قبل أي بداية.";bg="var(--red-soft)"}
+        res.style.background=bg;
+        res.innerHTML="<b>النتيجة "+score+" — "+level+"</b><br>شدة "+sev+" × احتمال "+lik+". "+action;
+      });
+      matrix.appendChild(b);
+    })(sev,lik);
+  }
+}
+
+/* ===== بلاغ ===== */
+function todayStr(){var d=new Date();return d.toLocaleDateString("ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"})}
+var reportText="";
+$("rGen").addEventListener("click",function(){
+  var type=$("rType").value,place=$("rPlace").value.trim(),dept=$("rDept").value.trim(),
+      desc=$("rDesc").value.trim(),act=$("rAction").value.trim(),sev=$("rSev").value,name=$("rName").value.trim();
+  if(!place||!desc){toast("اكتب المكان ووصف الخطر على الأقل");return}
+  reportText="بلاغ سلامة — مساعد أحمس للسلامة\n"+
+    "نوع البلاغ: "+type+"\n"+
+    "التاريخ: "+todayStr()+"\n"+
+    "المكان: "+place+"\n"+
+    (dept?"القسم/الوردية: "+dept+"\n":"")+
+    "وصف الخطر: "+desc+"\n"+
+    (act?"الإجراء الفوري: "+act+"\n":"")+
+    "درجة الخطورة: "+sev+"\n"+
+    (name?"المُبلّغ: "+name+"\n":"")+
+    "المطلوب: معاينة وإجراء تصحيحي وتحديد مسؤول وموعد إغلاق.";
+  $("rOut").textContent=reportText;
+  $("rWa").href="https://wa.me/?text="+encodeURIComponent(reportText);
+  toast("البلاغ جاهز للإرسال");
+});
+$("rCopy").addEventListener("click",function(){if(reportText)copyText(reportText,"اتنسخ البلاغ");else toast("اعمل البلاغ الأول")});
+$("rDl").addEventListener("click",function(){
+  if(!reportText){toast("اعمل البلاغ الأول");return}
+  var blob=new Blob([reportText],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="بلاغ-سلامة.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+});
+
+/* ===== Toolbox ===== */
+var TALKS=[
+ {t:"العزل والقفل قبل الصيانة",hook:"الزرار الأحمر مش حماية.. مين فينا اشتغل على ماكينة بقفل غيره قبل كده؟",
+  p:["قبل أي صيانة: اعزل كل مصادر الطاقة — كهربا وهوا وهيدروليك وطاقة مخزنة.","قفل كل واحد شغال على الماكينة، وبطاقته باسمه.","جرّب تشغّل بعد العزل عشان تتأكد إنها ميتة فعلًا قبل ما تمد إيدك."],
+  q:"إيه الماكينة اللي عزلها عندنا أصعب واحدة؟ وليه؟"},
+ {t:"الحادث الوشيك — الإنذار المجاني",hook:"إمبارح حاجة عدت على خير.. بس «على خير» دي مش خطة سلامة.",
+  p:["الحادث الوشيك درس مجاني قبل ما يبقى إصابة بفلوس ووجع.","التبليغ عن الخطر مش تبليغ عن شخص — بنصلح النظام.","كل بلاغ بيتقفل بإجراء ومسؤول وموعد، مش بيتنسي في درج."],
+  q:"إيه آخر حاجة شفتها وقلت «الحمد لله عدت»؟"},
+ {t:"حواجز الماكينات",hook:"الحاجز اللي اتشال عشان «نخلص بسرعة» هو نفسه اللي كان هيحمي صباعك.",
+  p:["ممنوع تشغيل أي ماكينة وحاجزها ناقص أو حساس أمانها معطّل.","الهدوم الواسعة والسلاسل والخواتم ممنوعة جنب الأجزاء الدوارة.","شفت حاجز ناقص؟ وقف وبلّغ في نفس اللحظة."],
+  q:"فيه ماكينة عندنا حاجزها بيضايق الشغل؟ نقترح تعديله إزاي بأمان؟"},
+ {t:"الشغل على ارتفاع",hook:"مترين بس.. الوقعة منهم ممكن تنهي حياتك أو تسيبك على كرسي.",
+  p:["حزام أمان كامل مربوط في نقطة معتمدة فوقك طول الشغل.","افحص السقالة والسلم قبل ما تطلع، وبص على بطاقة الفحص.","ما فيش شغل فوق ناس، والعدة مربوطة أو في شنطة."],
+  q:"إيه أصعب مكان مرتفع بنشتغل فيه؟ وإيه ناقصه؟"},
+ {t:"الانزلاق والتعثر",hook:"أكتر إصاباتنا مش من ماكينات.. من وقعة على أرض مستوية.",
+  p:["انسكاب على الأرض يتنضف أو يتحاصر ويتعلّم عليه فورًا.","الممرات ومخارج الطوارئ مش مخزن — فاضية دايمًا.","الكابلات عبر الممرات تتغطى أو تترفع من الطريق."],
+  q:"فين أكتر مكان بيتزحلق أو بيتعثر فيه عندنا؟"},
+ {t:"الإجهاد الحراري",hook:"الحر مش بيهزر.. ضربة الشمس ممكن تقتل في ساعة واحدة.",
+  p:["اشرب ميه قبل ما تعطش، وخد راحتك في الضل بانتظام.","دوخة وغثيان وتوقف عرق = علامات خطر، وقف واطلب مساعدة.","ما تسيبش زميلك يكمل وهو دايخ — وقفه انت."],
+  q:"أماكن الميه والضل قريبة من شغلنا ولا محتاجة تقريب؟"},
+ {t:"الفوركلفت والمشاة",hook:"سواق الفوركلفت مش شايفك زي ما انت شايفه.. النقطة العمياء حقيقية.",
+  p:["المشاة في ممراتهم، والفوركلفت في مساراته — ما نخلطش.","هدّي عند التقاطعات ودوّس كلاكس، والحمولة واطية ومايلة لورا.","ممنوع ركوب أو رفع أي شخص على الشوك نهائيًا."],
+  q:"فين أخطر تقاطع بين المشاة والمعدات عندنا؟"},
+ {t:"مهمات الوقاية الصح",hook:"لابس جوانتي غلط؟ انت كده لابس إحساس كداب بالأمان.",
+  p:["كل خطر وليه مهمته: قطع، كيماويات، حرارة، كهربا — مش أي جوانتي ينفع.","الكمامة اللي مش محكمة على وشك حمايتها شبه صفر.","افحص مهماتك قبل الوردية وبدّل التالف في نفس اليوم."],
+  q:"إيه مهمة وقاية بنستخدمها وانت شاكك إنها مش مناسبة؟"},
+ {t:"الكهربا — اختبر قبل ما تلمس",hook:"الكهربا ما بتتشافش.. والسلك اللي «مفصول» ممكن يكون حي.",
+  p:["اعزل واقفل وحط بطاقة، وبعدين اختبر غياب الجهد بنفسك.","كابل مكشوف = وقف وبلّغ، مش شريط لحام وخلاص.","إيد مبلولة وكهربا ما يجتمعوش أبدًا."],
+  q:"فيه كابلات أو لوحات عندنا محتاجة معاينة عاجلة؟"},
+ {t:"ترتيب مكان الشغل ونضافته",hook:"المكان المكركب مش بس شكله وحش.. ده مصنع حوادث صغير.",
+  p:["كل حاجة ليها مكان، وترجع مكانها بعد الشغل.","الخردة والزيوت والكراكيب على الأرض وقود للانزلاق والحريق.","٥ دقايق ترتيب آخر الوردية بتوفر حوادث الوردية اللي بعدها."],
+  q:"إيه أكتر ركن مكركب عندنا ونبدأ بيه النهاردة؟"}
+];
+var tSel=$("tTopic");
+TALKS.forEach(function(t,i){var o=document.createElement("option");o.value=i;o.textContent=t.t;tSel.appendChild(o)});
+var talkText="";
+function genTalk(){
+  var t=TALKS[+tSel.value],team=$("tTeam").value.trim();
+  talkText="Toolbox Talk — "+t.t+"\n"+(team?"الفريق: "+team+" · ":"")+"التاريخ: "+todayStr()+"\n\n"+
+    "الافتتاحية:\n«"+t.hook+"»\n\n"+
+    "٣ نقاط عملية:\n"+t.p.map(function(x,i){return (i+1)+". "+x}).join("\n")+"\n\n"+
+    "سؤال للفريق:\n«"+t.q+"»\n\n"+
+    "الختام: سلامتنا مش اختيار.. كل واحد فينا يرجع بيته سليم النهاردة.";
+  $("tOut").textContent=talkText;
+}
+$("tGen").addEventListener("click",genTalk);
+$("tRandom").addEventListener("click",function(){tSel.value=Math.floor(Math.random()*TALKS.length);genTalk()});
+$("tCopy").addEventListener("click",function(){if(talkText)copyText(talkText,"اتنسخ كلام الـ Toolbox");else toast("جهّز الكلام الأول")});
+
+/* ===== قوائم الفحص ===== */
+var CHECKS={
+ "قبل تشغيل ماكينة":["حواجز الحماية راكبة وسليمة","زرار الطوارئ شغال ومتاح الوصول ليه","ما فيش تسريب زيت أو هوا حوالين الماكينة","منطقة الشغل نضيفة والممرات فاضية","المهمات المطلوبة لابسها ومقاسها مظبوط","عارف مكان فصل الطاقة الرئيسي"],
+ "صيانة وعزل LOTO":["بلّغت كل المتأثرين بوقف الماكينة","عزلت كل مصادر الطاقة (كهربا/هوا/هيدروليك)","قفلي الشخصي وبطاقتي على كل نقطة عزل","فرّغت الطاقة المخزنة ونزّلت الأجزاء المرفوعة","اختبرت: جرّبت التشغيل وتأكدت من غياب الجهد","تصريح الشغل ساري ومعتمد"],
+ "شغل على ارتفاع":["تصريح شغل على ارتفاع ساري","السقالة/السلم مفحوص وبطاقة الفحص سارية","حزام أمان كامل مفحوص وخطاف مزدوج","نقطة تثبيت معتمدة فوق مستوى الشغل","منطقة تحت الشغل محاصرة وممنوع المرور","الجو مناسب: لا رياح شديدة ولا مطر"],
+ "دخول مكان مغلق":["تصريح دخول مكان مغلق ساري","قياس غازات: أكسجين 19.5–23.5% وغازات تحت الحدود","تهوية ميكانيكية شغالة","مراقب بره على اتصال دائم","خطة ومعدات إنقاذ جاهزة (حزام/حبل/ونش)","عزلت كل الخطوط والمصادر الداخلة للمكان"],
+ "لحام وشغل ساخن":["تصريح شغل ساخن ساري","شلت أو غطيت كل المواد القابلة للاشتعال حوالين الشغل","طفاية مناسبة في متناول إيدي ومفحوصة","مراقب حريق موجود ومتدرب","مهمات اللحام كاملة: قناع وجوانتي ومريلة","هفضل أراقب المكان بعد الشغل حسب مدة التصريح"],
+ "فوركلفت قبل الوردية":["فرامل وكلاكس وأنوار شغالة","الكاوتش سليم وما فيش تسريب زيوت","الشوك سليمة من غير شروخ أو انحناء","الحمولة ضمن المقدرة على لوحة المعدة","المسار فاضي والمشاة في ممراتهم","تصريح السواقة ساري"]
+};
+var cSel=$("cType");
+Object.keys(CHECKS).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=k;cSel.appendChild(o)});
+function renderCheck(){
+  var items=CHECKS[cSel.value],box=$("cItems");box.innerHTML="";
+  items.forEach(function(txt){
+    var b=document.createElement("button");b.type="button";b.className="chk-item";
+    b.innerHTML="<span class='box'></span><span class='txt'>"+txt+"</span>";
+    b.addEventListener("click",function(){
+      b.classList.toggle("done");
+      b.querySelector(".box").textContent=b.classList.contains("done")?"✓":"";
+      updateProg();
+    });
+    box.appendChild(b);
+  });
+  updateProg();
+}
+function updateProg(){
+  var all=$("cItems").querySelectorAll(".chk-item"),done=$("cItems").querySelectorAll(".chk-item.done");
+  var pct=all.length?Math.round(done.length/all.length*100):0;
+  $("cBar").style.width=pct+"%";
+  $("cProg").textContent=done.length+" من "+all.length+" بند — "+pct+"%"+(pct===100?" · كده جاهز تشتغل بأمان":"");
+}
+cSel.addEventListener("change",renderCheck);
+$("cReset").addEventListener("click",renderCheck);
+$("cCopy").addEventListener("click",function(){
+  var lines=["قائمة فحص: "+cSel.value,"التاريخ: "+todayStr(),""];
+  $("cItems").querySelectorAll(".chk-item").forEach(function(b){
+    lines.push((b.classList.contains("done")?"[تم] ":"[لسه] ")+b.querySelector(".txt").textContent);
+  });
+  copyText(lines.join("\n"),"اتنسخت نتيجة الفحص");
+});
+renderCheck();
+
+/* ===== مؤشرات ===== */
+$("kGen").addEventListener("click",function(){
+  var lti=parseFloat($("kLti").value),tri=parseFloat($("kTri").value),h=parseFloat($("kHours").value);
+  if(!(h>0)||isNaN(lti)||isNaN(tri)){toast("دخّل الأرقام التلاتة وساعات العمل أكبر من صفر");return}
+  $("kLtifr").textContent=(lti*1000000/h).toFixed(2);
+  $("kTrir").textContent=(tri*200000/h).toFixed(2);
+  toast("اتحسبت المؤشرات");
+});
+
+/* ===== المكتبة ===== */
+var LIB=[
+ {t:"العزل والقفل LOTO",b:"<b>القاعدة:</b> ما فيش صيانة على ماكينة ممكن تتحرك أو تتكهرب. اعزل كل مصادر الطاقة، اقفل بقفلك الشخصي، فرّغ الطاقة المخزنة، واتحقق بالتجربة والاختبار قبل ما تمد إيدك.<ul><li>زرار الطوارئ مش عزل</li><li>قفل غيرك ما يحميكش</li><li>كل شخص شغال = قفل خاص بيه</li></ul>"},
+ {t:"الأماكن المغلقة",b:"خزان، حفرة، مجرى، صومعة — أي مكان دخوله وخروجه صعب وتهويته ضعيفة. <b>ممنوع الدخول</b> من غير تصريح وقياس غازات وتهوية ومراقب بره وخطة إنقاذ جاهزة. الأكسجين الآمن بين 19.5% و23.5%."},
+ {t:"الشغل على ارتفاع",b:"حزام أمان كامل مربوط في نقطة معتمدة، سقالة مفحوصة ببطاقة سارية، منطقة محاصرة تحت الشغل، ووقف فوري مع الرياح الشديدة أو المطر. السلم للوصول المؤقت بس وبـ3 نقاط تماس."},
+ {t:"تصاريح الشغل",b:"الشغل الساخن والارتفاع والأماكن المغلقة والكهربا الحية محتاجين تصريح ساري بيحدد المخاطر والضوابط والمسؤولين والمدة. اتغيرت الظروف؟ وقف وجدّد. التصريح عقد حماية ليك قبل ما يكون ورقة للإدارة."},
+ {t:"المواد الكيميائية",b:"اقرا الملصق ونشرة السلامة SDS قبل فتح أي عبوة. ما تخلطش، ما تنقلش من غير ملصق، والبس المهمات المحددة للمادة. اعرف مكان دش الطوارئ وغسيل العين قبل ما تبدأ الشغل."},
+ {t:"الرافعات الشوكية والمشاة",b:"سواقة بتدريب وتصريح بس، فحص قبل الوردية، حمولة واطية ومايلة لورا، وممنوع رفع أشخاص على الشوك. المشاة في ممراتهم والمعدات في مساراتها — الفصل بينهم بيمنع الدهس."},
+ {t:"الإجهاد الحراري",b:"ميه قبل العطش، راحات في الضل، وانتباه لعلامات الخطر: دوخة، غثيان، توقف عرق، جلد سخن. المصاب يتنقل للضل ويتبرّد ويتطلب له إسعاف فورًا."},
+ {t:"التحقيق في الحوادث",b:"الهدف نعرف <b>ليه</b> حصل، مش <b>مين</b> الغلطان. اجمع حقائق بسرعة، حدد الأسباب المباشرة والجذرية، وحط إجراءات تصحيحية بمسؤول وموعد، وتابع إغلاقها. الحادث الوشيك يتحقق فيه بنفس الجدية."}
+];
+var libBox=$("libList");
+LIB.forEach(function(item){
+  var d=document.createElement("details");
+  d.innerHTML="<summary>"+item.t+"<span class='plus'>+</span></summary><div class='body'>"+item.b+"</div>";
+  libBox.appendChild(d);
+});
+})();
+</script>
+</body>
+</html>
