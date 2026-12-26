@@ -67,6 +67,15 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
 
 <div class="wrap">
   <div class="card no-print">
+    <h2>⭐ أمثلة تقارير تجريبية جاهزة</h2>
+    <p class="hint" style="font-size:14px;margin:0 0 10px">اختار مثال، هيتملى لوحده ويطلع التقرير، وبعدين عدّل عليه براحتك.</p>
+    <div class="btns" style="margin-top:0">
+      <button class="b-navy" onclick="loadExample('ppe')">🦺 تفتيش PPE — مكبس ٧</button>
+      <button class="b-navy" onclick="loadExample('nearmiss')">⚠️ حادث وشيك Near Miss</button>
+      <button class="b-navy" onclick="loadExample('toolbox')">🎓 محاضرة سلامة Toolbox Talk</button>
+    </div>
+  </div>
+  <div class="card no-print">
     <h2>١) بيانات التقرير</h2>
     <div class="grid">
       <div>
@@ -367,6 +376,35 @@ function fmtDate(v){if(!v)return"—";const d=new Date(v+'T00:00:00');return d.t
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600);}
 
+
+const EXAMPLES={
+ ppe:{rtype:'inspection',area:'مكبس ٧',shift:'Evening shift',
+  hazard:'Workers were observed performing their tasks without the required personal protective equipment (PPE).',
+  likelihood:'2',severity:'1',
+  action:'Workers were briefed on the hazard through a toolbox talk and reminded of the safe work procedure.',
+  corrective:'جعلت العامل يرتدي مهمات الوقاية الشخصية',responsible:'حسام حمدي ابو السعود',status:'Open',
+  reference:'ISO 45001:2018, Clause 8.1 (Operational planning and control)'},
+ nearmiss:{rtype:'nearmiss',area:'قسم البثق',shift:'Morning shift',
+  hazard:'A forklift was observed moving at excessive speed without a spotter in a pedestrian area, creating a collision risk. The load almost fell while turning; no injury or damage occurred.',
+  likelihood:'3',severity:'4',
+  action:'The area was isolated and barricaded to prevent worker access until corrective action is completed.',
+  corrective:'تدريب العمال على الإجراء الآمن',responsible:'مشرف الوردية',status:'In Progress',
+  reference:'ISO 45001:2018, Clause 10.2 (Incident, nonconformity and corrective action)'},
+ toolbox:{rtype:'toolbox',area:'ورشة الصيانة',shift:'Morning shift',
+  hazard:'Maintenance work was carried out without applying Lockout/Tagout (LOTO), exposing workers to unexpected energization.',
+  likelihood:'2',severity:'5',
+  action:'Lockout/Tagout (LOTO) was applied to isolate all energy sources before starting the work.',
+  corrective:'تدريب العمال على الإجراء الآمن',responsible:'حسام حمدي ابو السعود',status:'Closed',
+  reference:'Lockout/Tagout (LOTO) procedure',tbTopic:'Lockout/Tagout (LOTO) — safe isolation before maintenance',tbCount:'25'}
+};
+function loadExample(name){
+  const ex=EXAMPLES[name];if(!ex)return;
+  Object.keys(ex).forEach(k=>{if($(k))$(k).value=ex[k];});
+  onType();calcRisk();
+  ['area','corrective','responsible'].forEach(checkArabicField);
+  generate();
+  toast('اتحمّل المثال ✅ عدّل عليه براحتك');
+}
 function generate(){
   const t=$('rtype').value,T=TYPES[t];
   const company=$('company').value.trim()||'—',area=translateArEn($('area').value)||'—';
