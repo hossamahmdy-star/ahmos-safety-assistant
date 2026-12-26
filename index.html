@@ -236,6 +236,11 @@ html.bigfont{font-size:118%}
 .badge{font-weight:800;border-radius:99px;padding:2px 10px;background:var(--surface);border:1px solid var(--line)}
 input[type=color]{min-height:48px;width:100%;padding:4px}
 </style>
+
+<style>
+.photo-prev{max-width:100%;border-radius:14px;border:1px solid var(--line);display:none;margin-top:12px}
+.risk-score{font-size:2rem;font-weight:900}
+</style>
 </head>
 <body>
 
@@ -284,6 +289,7 @@ input[type=color]{min-height:48px;width:100%;padding:4px}
     <a href="#library">مكتبة السلامة</a>
     <a href="#pro">أحمس برو</a>
     <a href="#inspect">التفتيش والتحقيق</a>
+    <a href="#photoRisk">📸 صوّر الخطر</a>
     <a href="#more">تقاريري ومواعيدي</a>
     <a href="#company">لنسخة شركتك</a>
   </div>
@@ -765,6 +771,44 @@ input[type=color]{min-height:48px;width:100%;padding:4px}
   </article>
 </section>
 
+
+
+<section id="photoRisk">
+  <div class="sec-head"><span class="k">جديد</span><h2>📸 صوّر الخطر وخد خطوات فورية</h2></div>
+  <p class="sec-sub">شاكك في خطر ومش عارف تحسبه؟ صوّره وجاوب على 4 أسئلة، وهنحسب درجة المخاطر ونقولك تعمل إيه دلوقتي.</p>
+  <article class="card">
+    <p class="hint2"><b>بصراحة:</b> الصورة بتتعرض على جهازك بس ومش بتترفع لأي خادم، والتحليل إرشادي مبني على إجاباتك انت — مش رؤية آلية للصورة. لو في إصابة أو حريق أو خطر فوري، اتصل فورًا: <b>180 إطفاء · 123 إسعاف · 122 نجدة</b>.</p>
+    <label class="fld">صورة الخطر (تصوير أو اختيار من الجهاز)
+      <input id="phFile" type="file" accept="image/*" capture="environment">
+    </label>
+    <img id="phPrev" class="photo-prev" alt="معاينة صورة الخطر على جهازك">
+    <div class="grid g2" style="margin-top:12px">
+      <label class="fld">نوع الخطر اللي شايفه
+        <select id="phType"><option>كهرباء / كابل مكشوف</option><option>ماكينة من غير حاجز</option><option>تسريب / انسكاب</option><option>شغل على ارتفاع</option><option>حريق / مواد مشتعلة</option><option>مكان مغلق / غازات</option><option>رافعة / حمولة</option><option>كيماويات</option><option>انزلاق / تعثر</option><option>حاجة تانية</option></select>
+      </label>
+      <label class="fld">المكان بالظبط<input id="phPlace" type="text" placeholder="مثال: خط التعبئة — جنب ماكينة 4"></label>
+      <label class="fld">مين معرض للخطر؟
+        <select id="phPeople"><option value="1">أنا بس</option><option value="2">فريق صغير جنبي</option><option value="3">ناس كتير / ممر عام</option></select>
+      </label>
+      <label class="fld">الخطر شغال دلوقتي ولا واقف؟
+        <select id="phLive"><option value="2">شغال / حي دلوقتي</option><option value="1">واقف بس ممكن يشتغل</option><option value="0">معزول ومؤمّن</option></select>
+      </label>
+      <label class="fld">احتمال حدوث إصابة
+        <select id="phProb"><option value="1">1 — نادر</option><option value="2">2 — ممكن</option><option value="3" selected>3 — محتمل</option><option value="4">4 — غالبًا</option><option value="5">5 — شبه مؤكد</option></select>
+      </label>
+      <label class="fld">شدة الإصابة لو حصلت
+        <select id="phSev"><option value="1">1 — بسيطة</option><option value="2">2 — علاج أولي</option><option value="3" selected>3 — إجازة مرضية</option><option value="4">4 — إصابة كبيرة</option><option value="5">5 — وفاة / عاهة</option></select>
+      </label>
+    </div>
+    <div class="pro-tools">
+      <button type="button" class="btn btn-orange" id="phCalc">احسب وقولي أعمل إيه</button>
+      <button type="button" class="btn btn-ghost" id="phCopy">انسخ التقرير</button>
+      <a class="btn btn-ghost" id="phWa" href="#" target="_blank" rel="noopener">ابعت التقرير واتساب</a>
+    </div>
+    <div id="phOut" class="calc-out" aria-live="polite"></div>
+    <pre id="phReport" class="outbox"></pre>
+  </article>
+</section>
 
 <section id="more">
   <div class="sec-head"><span class="k">جديد</span><h2>تقاريري ومواعيدي ونسخة شركتي</h2></div>
@@ -1591,6 +1635,48 @@ $("coApply").addEventListener("click",function(){
   toast("اتحفظت هوية الشركة 🏭");
 });
 $("coReset").addEventListener("click",function(){save("ahmos-company",null);applyCo(null);$("coMsg").textContent="رجعنا لنسخة أحمس الأصلية."});
+})();
+</script>
+
+<script>
+/* ===== صوّر الخطر ===== */
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var STEPS={
+ "كهرباء / كابل مكشوف":["ابعد الناس عن المكان فورًا وما تلمسش أي سلك","افصل مصدر الكهربا من اللوحة لو آمن وانت مؤهل","حط حاجز أو شريط تحذير وبلّغ الصيانة الكهربائية"],
+ "ماكينة من غير حاجز":["وقف الماكينة بزرار الطوارئ لو في خطر فوري","ما تمدش إيدك وهي شغالة لأي سبب","بلّغ المشرف والصيانة وما تشغلهاش قبل رجوع الحاجز"],
+ "تسريب / انسكاب":["ابعد عن المادة وما تشمش ولا تلمس بإيدك","حاصر الانسكاب لو آمن وانت لابس مهماتك","بلّغ المشرف واعرف المادة من الملصق وSDS"],
+ "شغل على ارتفاع":["انزل لمكان آمن وما تكملش من غير حزام مربوط","حاصر المنطقة اللي تحت الشغل","بلّغ المشرف وافحص السقالة والحزام قبل أي طلوع"],
+ "حريق / مواد مشتعلة":["لو النار صغيرة وانت مدرب والطريق وراك مفتوح، استخدم طفاية مناسبة","لو النار كبرت أو دخان كثيف: اخرج فورًا واتصل 180","ما تستخدمش ميه على كهربا أو زيت مشتعل"],
+ "مكان مغلق / غازات":["ما تدخلش المكان لأي سبب، حتى للإنقاذ","ابعد وبلّغ الطوارئ والمشرف فورًا","الدخول بتصريح وقياس غازات ومراقب وخطة إنقاذ بس"],
+ "رافعة / حمولة":["ابعد من تحت الحمولة ومسارها فورًا","وقف الحركة بإشارة واضحة للمشغل","حاصر المنطقة وبلّغ المشرف قبل أي رفع تاني"],
+ "كيماويات":["ابعد ومتلمسش ومتخلطش أي مواد","اقرا الملصق من بعيد واعرف مكان دش الطوارئ","بلّغ المشرف وخلي SDS مع البلاغ"],
+ "انزلاق / تعثر":["نضف أو حاصر المكان فورًا لو آمن","حط علامة تحذير لحد ما يتنضف","بلّغ عن مصدر التسريب أو العائق عشان ما يتكررش"],
+ "حاجة تانية":["ابعد الناس عن الخطر وحاصر المكان","ما تجربش تصلح حاجة مش تخصصك","بلّغ المشرف بالصورة والمكان فورًا"]
+};
+var phText="";
+$("phFile").addEventListener("change",function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var img=$("phPrev");img.src=URL.createObjectURL(f);img.style.display="block";
+});
+$("phCalc").addEventListener("click",function(){
+  var prob=+$("phProb").value,sev=+$("phSev").value,people=+$("phPeople").value,live=+$("phLive").value;
+  var base=prob*sev,score=Math.min(25,base+people+live);
+  var level=score>=20?["🔴 خطر شديد — وقف الشغل فورًا","var(--red)"]:score>=12?["🟠 خطر عالي — تدخل النهاردة قبل استمرار الشغل","var(--orange)"]:score>=6?["🟡 خطر متوسط — إجراء تصحيحي بموعد قريب","var(--yellow)"]:["🟢 خطر منخفض — راقب وبلّغ","var(--green)"];
+  var type=$("phType").value,place=$("phPlace").value.trim()||"مش مكتوب";
+  var steps=STEPS[type]||STEPS["حاجة تانية"];
+  $("phOut").innerHTML='<span class="risk-score" style="color:'+level[1]+'">'+score+' / 25</span><br><b>'+level[0]+'</b><br><span class="hint2">الحساب: احتمال '+prob+' × شدة '+sev+' = '+base+'، + تعرض ناس '+people+' + حالة الخطر '+live+' (بحد أقصى 25). ده تقدير إرشادي من إجاباتك، مش تحليل آلي للصورة.</span><ol style="line-height:2">'+steps.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'</ol><b>طوارئ: 180 إطفاء · 123 إسعاف · 122 نجدة</b>';
+  phText="📸 بلاغ خطر بالصورة — مساعد أحمس للسلامة\nالتاريخ: "+new Date().toLocaleString("ar-EG")+"\nنوع الخطر: "+type+"\nالمكان: "+place+"\nدرجة المخاطر: "+score+"/25 — "+level[0]+"\n\nخطوات فورية:\n"+steps.map(function(x,i){return (i+1)+") "+x}).join("\n")+"\n\nملحوظة: الصورة مع المُبلّغ على جهازه، والدرجة تقدير إرشادي من إجاباته.";
+  $("phReport").textContent=phText;
+  $("phWa").href="https://wa.me/?text="+encodeURIComponent(phText);
+});
+$("phCopy").addEventListener("click",function(){
+  if(!phText){$("phOut").textContent="احسب الأول وبعدين انسخ التقرير.";return}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(phText)}
+  var el=$("toast");if(el){el.textContent="اتنسخ تقرير الخطر";el.classList.add("show");setTimeout(function(){el.classList.remove("show")},2200)}
+});
 })();
 </script>
 </body>
