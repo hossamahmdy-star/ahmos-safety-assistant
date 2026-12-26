@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أداة أحمس لتقارير السلامة بالإنجليزي — Ahmos Safety Report Writer</title>
+<meta name="description" content="اكتب بيانات التقرير بالعربي واطلع تقرير سلامة احترافي بالإنجليزي جاهز نسخ وطباعة PDF.">
+<style>
+:root{--navy:#12263a;--orange:#f26430;--gold:#c9a227;--bg:#f6f1e7;--card:#fff;--ink:#1c2733;--muted:#5b6b7a;--line:#e3d9c6;--ok:#1e7d4f;--red:#b3261e;--amber:#b26a00}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--navy),#1d3d5c);color:#fff;padding:22px 16px;text-align:center;border-bottom:5px solid var(--orange)}
+header h1{margin:0 0 6px;font-size:26px}
+header p{margin:0;color:#d8e4ef;font-size:15px}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(18,38,58,.06)}
+.card h2{margin:0 0 14px;font-size:19px;color:var(--navy);border-bottom:3px solid var(--gold);padding-bottom:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+.hint{font-weight:400;color:var(--muted);font-size:12.5px}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid #cfc4ab;border-radius:9px;font-size:15px;font-family:inherit;background:#fffdf8}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--orange);border-color:var(--orange)}
+textarea{min-height:74px;resize:vertical}
+.full{grid-column:1/-1}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button{border:0;border-radius:10px;padding:13px 20px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+.b-main{background:var(--orange);color:#fff;flex:1;min-width:180px}
+.b-navy{background:var(--navy);color:#fff}
+.b-gold{background:var(--gold);color:#231a00}
+.b-ghost{background:#fff;border:1.5px solid var(--navy);color:var(--navy)}
+button:active{transform:scale(.98)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.chip{background:#fdf3e3;border:1.5px solid var(--gold);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}
+.chip:hover{background:#fbe7bd}
+.riskbox{border-radius:10px;padding:12px;font-weight:800;text-align:center;font-size:16px;background:#eef4ea;border:1.5px solid var(--ok)}
+#reportBox{display:none}
+#report{direction:ltr;text-align:left;background:#fff;border:1.5px solid #d9d9d9;border-radius:8px;padding:26px;font-family:Georgia,"Times New Roman",serif;font-size:15.5px;line-height:1.55;color:#111}
+#report h1{font-size:21px;text-align:center;margin:0 0 2px;color:var(--navy);letter-spacing:.4px}
+#report .sub{text-align:center;color:#444;margin:0 0 16px;font-size:13.5px}
+#report h3{font-size:16px;color:var(--navy);border-bottom:2px solid var(--orange);padding-bottom:4px;margin:18px 0 8px}
+#report table{width:100%;border-collapse:collapse;margin:8px 0}
+#report td,#report th{border:1px solid #bbb;padding:7px 9px;font-size:14px;vertical-align:top}
+#report th{background:#eef2f6;text-align:left;width:32%}
+#report ul{margin:6px 0;padding-left:22px}
+#report .sig{margin-top:26px;display:flex;justify-content:space-between;gap:20px;font-size:14px}
+#report .sig div{flex:1;border-top:1px solid #888;padding-top:6px}
+.note{background:#fff7e6;border:1.5px solid var(--gold);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.7}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 22px;border-radius:999px;font-weight:800;display:none;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
+@media print{
+  body{background:#fff}
+  header,.no-print,footer,.toast{display:none!important}
+  .wrap{padding:0;max-width:none}
+  .card{border:0;box-shadow:none;padding:0;margin:0}
+  #reportBox{display:block!important}
+  #report{border:0;padding:6mm}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🦺 أداة أحمس لتقارير السلامة بالإنجليزي</h1>
+  <p>املأ البيانات بالعربي ← يطلع تقرير HSE احترافي بالإنجليزي جاهز نسخ وطباعة PDF</p>
+</header>
+
+<div class="wrap">
+  <div class="card no-print">
+    <h2>١) بيانات التقرير</h2>
+    <div class="grid">
+      <div>
+        <label>نوع التقرير</label>
+        <select id="rtype" onchange="onType()">
+          <option value="inspection">تفتيش سلامة — Safety Inspection</option>
+          <option value="nearmiss">حادث وشيك — Near Miss</option>
+          <option value="incident">تحقيق حادث — Incident Investigation</option>
+          <option value="toolbox">محاضرة سلامة — Toolbox Talk</option>
+          <option value="daily">تقرير يومي — Daily HSE Report</option>
+          <option value="weekly">تقرير أسبوعي — Weekly HSE Report</option>
+        </select>
+      </div>
+      <div>
+        <label>تاريخ التقرير</label>
+        <input type="date" id="rdate">
+      </div>
+      <div>
+        <label>اسم الشركة <span class="hint">(بالإنجليزي زي ما هو رسمي)</span></label>
+        <input id="company" value="The Arab Company for Aluminum Manufacturing and Coating">
+      </div>
+      <div>
+        <label>القسم / المكان <span class="hint">(بالإنجليزي: Extrusion Dept.)</span></label>
+        <input id="area" placeholder="e.g. Extrusion Department – Press No. 7">
+      </div>
+      <div>
+        <label>الوردية — Shift</label>
+        <select id="shift">
+          <option value="Morning shift">صباحية — Morning</option>
+          <option value="Evening shift">مسائية — Evening</option>
+          <option value="Night shift">ليلية — Night</option>
+          <option value="">مش محددة</option>
+        </select>
+      </div>
+      <div>
+        <label>معدّ التقرير — Prepared by</label>
+        <input id="prepared" value="Hossam Hamdy – HSE Specialist">
+      </div>
+    </div>
+  </div>
+
+  <div class="card no-print" id="hazardCard">
+    <h2>٢) الخطر أو الملاحظة</h2>
+    <div class="grid">
+      <div class="full">
+        <label>اختار الخطر من القائمة <span class="hint">(جُمل إنجليزية جاهزة وصحيحة)</span></label>
+        <select id="hazardSel" onchange="fillHazard()"></select>
+      </div>
+      <div class="full">
+        <label>وصف الخطر بالإنجليزي <span class="hint">(عدّل عليه أو اكتب بنفسك — ده اللي هيظهر في التقرير)</span></label>
+        <textarea id="hazard" dir="ltr" style="text-align:left" placeholder="Describe the hazard in English..."></textarea>
+        <div class="chips" id="glossary"></div>
+      </div>
+      <div>
+        <label>احتمالية الحدوث — Likelihood (1-5)</label>
+        <select id="likelihood" onchange="calcRisk()">
+          <option value="1">1 — نادر جدًا</option><option value="2">2 — غير محتمل</option>
+          <option value="3" selected>3 — ممكن</option><option value="4">4 — محتمل</option><option value="5">5 — شبه مؤكد</option>
+        </select>
+      </div>
+      <div>
+        <label>شدة الضرر — Severity (1-5)</label>
+        <select id="severity" onchange="calcRisk()">
+          <option value="1">1 — إسعافات أولية</option><option value="2">2 — إصابة بسيطة</option>
+          <option value="3" selected>3 — إصابة تحتاج علاج</option><option value="4">4 — إصابة خطيرة</option><option value="5">5 — وفاة / كارثة</option>
+        </select>
+      </div>
+      <div class="full"><div class="riskbox" id="riskBox"></div></div>
+      <div class="full" id="extraIncident" style="display:none">
+        <label>بيانات الحادث <span class="hint">(المصاب / الإصابة / السبب الجذري — بالإنجليزي)</span></label>
+        <textarea id="incidentInfo" dir="ltr" style="text-align:left" placeholder="Injured person, nature of injury, root cause (5 Whys conclusion)..."></textarea>
+      </div>
+      <div class="full" id="extraToolbox" style="display:none">
+        <div class="grid">
+          <div><label>موضوع المحاضرة — Topic</label><input id="tbTopic" dir="ltr" style="text-align:left" placeholder="e.g. Lockout/Tagout (LOTO)"></div>
+          <div><label>عدد الحاضرين — Attendees</label><input id="tbCount" type="number" min="0" placeholder="e.g. 25"></div>
+        </div>
+      </div>
+      <div class="full" id="extraStats" style="display:none">
+        <div class="grid">
+          <div><label>عدد التفتيشات — Inspections</label><input id="stInsp" type="number" min="0" value="1"></div>
+          <div><label>عدد التدريبات — Trainings</label><input id="stTrain" type="number" min="0" value="0"></div>
+          <div><label>حوادث وشيكة — Near Misses</label><input id="stNear" type="number" min="0" value="0"></div>
+          <div><label>إصابات — Injuries</label><input id="stInj" type="number" min="0" value="0"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card no-print">
+    <h2>٣) الإجراء والمسؤولية</h2>
+    <div class="grid">
+      <div class="full">
+        <label>الإجراء الفوري — Immediate Action <span class="hint">(اختار أو اكتب)</span></label>
+        <select id="actionSel" onchange="fillAction()"></select>
+        <textarea id="action" dir="ltr" style="text-align:left;margin-top:8px" placeholder="Immediate action taken..."></textarea>
+      </div>
+      <div class="full">
+        <label>الإجراء التصحيحي — Corrective Action</label>
+        <textarea id="corrective" dir="ltr" style="text-align:left" placeholder="Corrective action to prevent recurrence..."></textarea>
+      </div>
+      <div>
+        <label>المسؤول عن التنفيذ — Responsible Person</label>
+        <input id="responsible" dir="ltr" style="text-align:left" placeholder="e.g. Maintenance Supervisor">
+      </div>
+      <div>
+        <label>موعد الإغلاق — Due Date</label>
+        <input type="date" id="due">
+      </div>
+      <div>
+        <label>حالة الإجراء — Status</label>
+        <select id="status">
+          <option value="Open">مفتوح — Open</option>
+          <option value="In Progress">جاري التنفيذ — In Progress</option>
+          <option value="Closed">تم الإغلاق — Closed</option>
+        </select>
+      </div>
+      <div>
+        <label>مرجع / معيار — Reference</label>
+        <select id="reference">
+          <option value="ISO 45001:2018, Clause 8.1 (Operational planning and control)">ISO 45001 — بند 8.1 تشغيل وضبط</option>
+          <option value="ISO 45001:2018, Clause 6.1.2 (Hazard identification and risk assessment)">ISO 45001 — بند 6.1.2 تحديد المخاطر</option>
+          <option value="ISO 45001:2018, Clause 10.2 (Incident, nonconformity and corrective action)">ISO 45001 — بند 10.2 حوادث وإجراءات تصحيحية</option>
+          <option value="ISO 45001:2018, Clause 7.2 (Competence) / 7.3 (Awareness)">ISO 45001 — بند 7.2/7.3 كفاءة وتوعية</option>
+          <option value="Permit to Work (PTW) procedure">إجراء تصريح العمل PTW</option>
+          <option value="Lockout/Tagout (LOTO) procedure">إجراء العزل والقفل LOTO</option>
+          <option value="Company HSE policy and Egyptian Labor Law No. 12 of 2003">سياسة الشركة وقانون العمل المصري</option>
+        </select>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="b-main" onclick="generate()">✍️ اكتب التقرير بالإنجليزي</button>
+      <button class="b-ghost" onclick="saveDraft()">💾 احفظ مسودة</button>
+      <button class="b-ghost" onclick="loadDraft()">📂 افتح المسودة</button>
+    </div>
+  </div>
+
+  <div class="card" id="reportBox">
+    <h2 class="no-print">٤) التقرير جاهز ✅</h2>
+    <div id="report"></div>
+    <div class="btns no-print">
+      <button class="b-navy" onclick="copyReport()">📋 نسخ التقرير</button>
+      <button class="b-gold" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+      <button class="b-ghost" onclick="downloadWord()">⬇️ تنزيل Word</button>
+    </div>
+    <p class="note no-print" style="margin-top:14px">راجع التقرير قبل ما تبعته: الأسماء والأرقام والتواريخ مسؤوليتك. الأداة بتكتب بقوالب HSE ثابتة على جهازك، ومفيش أي بيانات بتطلع بره المتصفح.</p>
+  </div>
+</div>
+
+<footer>أداة أحمس لتقارير السلامة — Ahmos Safety Report Writer • قوالب محلية، بدون خادم أو مفاتيح</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const HAZARDS=[
+["— اختار خطر جاهز —",""],
+["حاجز ماكينة مفقود / متشال","The machine guard was found removed/missing, exposing workers to rotating parts and a serious risk of entanglement and amputation."],
+["تسرب زيت على الأرض","An oil leak was observed on the floor, creating a slip hazard for workers passing through the area."],
+["مخرج طوارئ مقفول / مسدود","The emergency exit was found blocked by stored materials, which would delay evacuation in case of fire or emergency."],
+["عمال من غير مهمات وقاية PPE","Workers were observed performing their tasks without the required personal protective equipment (PPE)."],
+["كابل كهربا تالف / مكشوف","A damaged electrical cable with exposed conductors was found, creating a risk of electric shock and fire."],
+["رافعة شوكية سريعة / بدون مرشد","A forklift was observed moving at excessive speed without a spotter in a pedestrian area, creating a collision risk."],
+["شغل على ارتفاع بدون حزام","Work at height was being performed without a safety harness or fall protection system."],
+["دخول مكان مغلق بدون تصريح PTW","Entry into a confined space was performed without a valid Permit to Work (PTW) and without gas testing."],
+["صيانة بدون عزل وقفل LOTO","Maintenance work was carried out without applying Lockout/Tagout (LOTO), exposing workers to unexpected energization."],
+["ترتيب ونظافة سيئة Housekeeping","Poor housekeeping was observed: materials and waste were scattered in walkways, creating trip hazards."],
+["ضوضاء عالية بدون واقي أذن","High noise levels were observed in the area while workers were not wearing hearing protection."],
+["تخزين كيماويات غلط / بدون SDS","Chemicals were stored without labels and without Safety Data Sheets (SDS) available at the storage point."],
+["طفاية حريق منتهية / محجوبة","A fire extinguisher was found expired/blocked and not accessible for immediate use in case of fire."],
+["سقالة غير آمنة","An unsafe scaffold was observed: missing guardrails and toe boards, with no inspection tag."],
+["لحام بدون تصريح شغل ساخن","Hot work (welding) was performed without a hot work permit and without a fire watch."],
+["حمل يدوي غلط / أوزان تقيلة","Workers were manually lifting heavy loads using incorrect lifting techniques, creating a risk of back injury."],
+["أخرى — هكتب بنفسي",""]
+];
+const ACTIONS=[
+["— اختار إجراء فوري جاهز —",""],
+["إيقاف الشغل فورًا","Work was stopped immediately until the hazard is controlled."],
+["عزل المنطقة وتأمينها","The area was isolated and barricaded to prevent worker access until corrective action is completed."],
+["تطبيق العزل والقفل LOTO","Lockout/Tagout (LOTO) was applied to isolate all energy sources before starting the work."],
+["إصدار تصريح عمل PTW","A Permit to Work (PTW) was issued and all permit conditions were verified before starting the job."],
+["توفير مهمات الوقاية PPE","The required PPE was provided to all workers, and its correct use was verified."],
+["تنظيف التسرب فورًا","The spill was cleaned immediately and the leak source was reported to Maintenance."],
+["إخلاء مخرج الطوارئ","The emergency exit was cleared immediately and marked to be kept clear at all times."],
+["طلب صيانة عاجل","An urgent maintenance request was raised to repair/replace the defective equipment."],
+["تنبيه وتوعية العمال","Workers were briefed on the hazard through a toolbox talk and reminded of the safe work procedure."],
+["أخرى — هكتب بنفسي",""]
+];
+const GLOSSARY=[["تصريح عمل","Permit to Work (PTW)"],["عزل وقفل","Lockout/Tagout (LOTO)"],["حادث وشيك","near miss"],["مهمات وقاية","PPE"],["تقييم مخاطر","risk assessment"],["إجراء تصحيحي","corrective action"],["مكان مغلق","confined space"],["شغل على ارتفاع","work at height"],["حاجز ماكينة","machine guard"],["مخرج طوارئ","emergency exit"],["تحقيق حادث","incident investigation"],["السبب الجذري","root cause"]];
+const TYPES={
+ inspection:{title:"SAFETY INSPECTION REPORT",ar:"تفتيش سلامة"},
+ nearmiss:{title:"NEAR MISS REPORT",ar:"حادث وشيك"},
+ incident:{title:"INCIDENT INVESTIGATION REPORT",ar:"تحقيق حادث"},
+ toolbox:{title:"TOOLBOX TALK REPORT",ar:"محاضرة سلامة"},
+ daily:{title:"DAILY HSE REPORT",ar:"تقرير يومي"},
+ weekly:{title:"WEEKLY HSE REPORT",ar:"تقرير أسبوعي"}
+};
+const $=id=>document.getElementById(id);
+function fillSelect(id,arr){const s=$(id);arr.forEach(([a,e])=>{const o=document.createElement('option');o.textContent=a;o.value=e;s.appendChild(o);});}
+fillSelect('hazardSel',HAZARDS);fillSelect('actionSel',ACTIONS);
+GLOSSARY.forEach(([ar,en])=>{const c=document.createElement('button');c.className='chip';c.textContent=ar+' = '+en;c.onclick=()=>{const t=$('hazard');t.value=(t.value?t.value.replace(/\s+$/,'')+' ':'')+en;t.focus();};$('glossary').appendChild(c);});
+function fillHazard(){if($('hazardSel').value)$('hazard').value=$('hazardSel').value;}
+function fillAction(){if($('actionSel').value)$('action').value=$('actionSel').value;}
+function riskLevel(r){return r>=15?["HIGH — عالي","#fdecea","var(--red)"]:r>=8?["MEDIUM — متوسط","#fff4e0","var(--amber)"]:["LOW — منخفض","#eef4ea","var(--ok)"];}
+function calcRisk(){const r=+$('likelihood').value*+$('severity').value;const[l,bg,c]=riskLevel(r);const b=$('riskBox');b.textContent=`درجة الخطر Risk Rating = ${$('likelihood').value} × ${$('severity').value} = ${r} — ${l}`;b.style.background=bg;b.style.borderColor=c;b.style.color=c;return r;}
+function onType(){const t=$('rtype').value;$('extraIncident').style.display=t==='incident'?'block':'none';$('extraToolbox').style.display=t==='toolbox'?'block':'none';$('extraStats').style.display=(t==='daily'||t==='weekly')?'block':'none';}
+function fmtDate(v){if(!v)return"—";const d=new Date(v+'T00:00:00');return d.toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600);}
+
+function generate(){
+  const t=$('rtype').value,T=TYPES[t];
+  const company=$('company').value.trim()||'—',area=$('area').value.trim()||'—';
+  const hazard=$('hazard').value.trim(),action=$('action').value.trim(),corr=$('corrective').value.trim();
+  if(t!=='toolbox'&&!hazard){toast('اختار الخطر من القائمة أو اكتبه الأول ⚠️');$('hazard').focus();return;}
+  const r=calcRisk(),[lvl]=riskLevel(r);
+  const refNo='HSE-'+t.toUpperCase().slice(0,4)+'-'+($('rdate').value||'').replaceAll('-','');
+  let statsHtml='';
+  if(t==='daily'||t==='weekly'){
+    statsHtml=`<h3>Activity Summary</h3><table>
+    <tr><th>Safety inspections conducted</th><td>${esc($('stInsp').value||'0')}</td></tr>
+    <tr><th>Training sessions delivered</th><td>${esc($('stTrain').value||'0')}</td></tr>
+    <tr><th>Near misses reported</th><td>${esc($('stNear').value||'0')}</td></tr>
+    <tr><th>Injuries recorded</th><td>${esc($('stInj').value||'0')}</td></tr></table>`;
+  }
+  let incidentHtml='';
+  if(t==='incident'&&$('incidentInfo').value.trim()){
+    incidentHtml=`<h3>Incident Details &amp; Root Cause</h3><p>${esc($('incidentInfo').value.trim())}</p>`;
+  }
+  let toolboxHtml='';
+  if(t==='toolbox'){
+    toolboxHtml=`<h3>Toolbox Talk Details</h3><table>
+    <tr><th>Topic discussed</th><td>${esc($('tbTopic').value.trim()||'—')}</td></tr>
+    <tr><th>Number of attendees</th><td>${esc($('tbCount').value||'—')}</td></tr></table>
+    <p>The topic was explained to all attendees in simple language, workers were encouraged to ask questions, and attendance was recorded. All attendees confirmed understanding of the safe work procedure.</p>`;
+  }
+  const intro={
+    inspection:`A routine safety inspection was conducted in <b>${esc(area)}</b> to identify hazards, verify compliance with HSE procedures, and ensure a safe working environment for all workers.`,
+    nearmiss:`A near miss incident was reported in <b>${esc(area)}</b>. No injury or damage occurred; however, the event had the potential to cause serious harm, and it is reported here to prevent recurrence.`,
+    incident:`An incident occurred in <b>${esc(area)}</b> and was investigated by the HSE Department to determine its causes and to define corrective actions to prevent recurrence.`,
+    toolbox:`A toolbox talk was delivered to workers in <b>${esc(area)}</b> to raise safety awareness and reinforce safe work practices before starting the shift.`,
+    daily:`This report summarizes the HSE activities, observations, and actions carried out during the day in <b>${esc(area)}</b>.`,
+    weekly:`This report summarizes the HSE activities, observations, and actions carried out during the week in <b>${esc(area)}</b>.`
+  }[t];
+  $('report').innerHTML=`
+  <h1>${T.title}</h1>
+  <p class="sub">${esc(company)}<br>Health, Safety &amp; Environment (HSE) Department</p>
+  <table>
+    <tr><th>Report reference</th><td>${refNo}</td></tr>
+    <tr><th>Date</th><td>${fmtDate($('rdate').value)}${$('shift').value?' — '+esc($('shift').value):''}</td></tr>
+    <tr><th>Department / Location</th><td>${esc(area)}</td></tr>
+    <tr><th>Prepared by</th><td>${esc($('prepared').value.trim()||'—')}</td></tr>
+  </table>
+  <h3>1. Introduction</h3><p>${intro}</p>
+  ${statsHtml}${toolboxHtml}
+  ${hazard?`<h3>2. Hazard / Observation</h3><p>${esc(hazard)}</p>
+  <h3>3. Risk Assessment</h3>
+  <table><tr><th>Likelihood (1–5)</th><td>${$('likelihood').value}</td></tr>
+  <tr><th>Severity (1–5)</th><td>${$('severity').value}</td></tr>
+  <tr><th>Risk rating</th><td><b>${r} — ${lvl.split(' — ')[0]}</b></td></tr></table>`:''}
+  ${incidentHtml}
+  <h3>${hazard?'4':'2'}. Immediate Action Taken</h3><p>${esc(action||'—')}</p>
+  <h3>${hazard?'5':'3'}. Corrective Action</h3><p>${esc(corr||'—')}</p>
+  <h3>${hazard?'6':'4'}. Responsibility &amp; Follow-up</h3>
+  <table>
+    <tr><th>Responsible person</th><td>${esc($('responsible').value.trim()||'—')}</td></tr>
+    <tr><th>Due date</th><td>${fmtDate($('due').value)}</td></tr>
+    <tr><th>Status</th><td>${esc($('status').value)}</td></tr>
+    <tr><th>Reference</th><td>${esc($('reference').value)}</td></tr>
+  </table>
+  <p>The HSE Department will follow up on the implementation of the corrective action and verify its effectiveness before closing this report.</p>
+  <div class="sig"><div>Prepared by:<br><b>${esc($('prepared').value.trim()||'—')}</b></div><div>Approved by:<br>HSE Manager</div></div>`;
+  $('reportBox').style.display='block';
+  $('reportBox').scrollIntoView({behavior:'smooth'});
+  toast('التقرير جاهز ✅ راجعه قبل الإرسال');
+}
+function copyReport(){
+  const txt=$('report').innerText;
+  navigator.clipboard.writeText(txt).then(()=>toast('اتنسخ التقرير 📋 الصقه في إيميل أو وورد')).catch(()=>toast('النسخ ما نفعش، حدد النص يدويًا'));
+}
+function downloadWord(){
+  const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="UTF-8"></head><body>'+$('report').innerHTML+'</body></html>';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/msword'}));
+  a.download='HSE_Report_'+($('rdate').value||'report')+'.doc';a.click();URL.revokeObjectURL(a.href);
+}
+const FIELDS=['rtype','rdate','company','area','shift','prepared','hazard','likelihood','severity','incidentInfo','tbTopic','tbCount','stInsp','stTrain','stNear','stInj','action','corrective','responsible','due','status','reference'];
+function saveDraft(){const d={};FIELDS.forEach(f=>d[f]=$(f).value);localStorage.setItem('ahmos_report_draft',JSON.stringify(d));toast('اتحفظت المسودة على جهازك 💾');}
+function loadDraft(){const raw=localStorage.getItem('ahmos_report_draft');if(!raw){toast('مفيش مسودة محفوظة');return;}const d=JSON.parse(raw);FIELDS.forEach(f=>{if(d[f]!==undefined)$(f).value=d[f];});onType();calcRisk();toast('اتفتحت المسودة 📂');}
+$('rdate').value=new Date().toISOString().slice(0,10);
+const due=new Date();due.setDate(due.getDate()+7);$('due').value=due.toISOString().slice(0,10);
+onType();calcRisk();
+</script>
+</body>
+</html>
