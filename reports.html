@@ -45,6 +45,7 @@ button:active{transform:scale(.98)}
 #report ul{margin:6px 0;padding-left:22px}
 #report .sig{margin-top:26px;display:flex;justify-content:space-between;gap:20px;font-size:14px}
 #report .sig div{flex:1;border-top:1px solid #888;padding-top:6px}
+.warn{display:none;background:#fdecea;border:1.5px solid var(--red);color:var(--red);border-radius:9px;padding:9px 12px;font-size:13.5px;font-weight:700;margin-top:7px;line-height:1.6}
 .note{background:#fff7e6;border:1.5px solid var(--gold);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.7}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 22px;border-radius:999px;font-weight:800;display:none;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
@@ -88,8 +89,10 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
         <input id="company" value="The Arab Company for Aluminum Manufacturing and Coating">
       </div>
       <div>
-        <label>القسم / المكان <span class="hint">(بالإنجليزي: Extrusion Dept.)</span></label>
-        <input id="area" placeholder="e.g. Extrusion Department – Press No. 7">
+        <label>القسم / المكان <span class="hint">(اختار جاهز أو اكتب بالعربي وهنترجمه)</span></label>
+        <select id="areaSel" onchange="fillFrom('areaSel','area')"></select>
+        <input id="area" style="margin-top:8px" placeholder="مثال: مكبس ٧ — أو Press No. 7">
+        <div class="warn" id="warn-area"></div>
       </div>
       <div>
         <label>الوردية — Shift</label>
@@ -164,12 +167,16 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
         <textarea id="action" dir="ltr" style="text-align:left;margin-top:8px" placeholder="Immediate action taken..."></textarea>
       </div>
       <div class="full">
-        <label>الإجراء التصحيحي — Corrective Action</label>
-        <textarea id="corrective" dir="ltr" style="text-align:left" placeholder="Corrective action to prevent recurrence..."></textarea>
+        <label>الإجراء التصحيحي — Corrective Action <span class="hint">(اختار جاهز أو اكتب بالعربي وهنترجمه)</span></label>
+        <select id="correctiveSel" onchange="fillFrom('correctiveSel','corrective')"></select>
+        <textarea id="corrective" style="margin-top:8px" placeholder="مثال: جعلت العامل يرتدي مهمات الوقاية الشخصية"></textarea>
+        <div class="warn" id="warn-corrective"></div>
       </div>
       <div>
-        <label>المسؤول عن التنفيذ — Responsible Person</label>
-        <input id="responsible" dir="ltr" style="text-align:left" placeholder="e.g. Maintenance Supervisor">
+        <label>المسؤول عن التنفيذ — Responsible Person <span class="hint">(اختار أو اكتب بالعربي)</span></label>
+        <select id="responsibleSel" onchange="fillFrom('responsibleSel','responsible')"></select>
+        <input id="responsible" style="margin-top:8px" placeholder="مثال: حسام حمدي ابو السعود">
+        <div class="warn" id="warn-responsible"></div>
       </div>
       <div>
         <label>موعد الإغلاق — Due Date</label>
@@ -253,6 +260,91 @@ const ACTIONS=[
 ["أخرى — هكتب بنفسي",""]
 ];
 const GLOSSARY=[["تصريح عمل","Permit to Work (PTW)"],["عزل وقفل","Lockout/Tagout (LOTO)"],["حادث وشيك","near miss"],["مهمات وقاية","PPE"],["تقييم مخاطر","risk assessment"],["إجراء تصحيحي","corrective action"],["مكان مغلق","confined space"],["شغل على ارتفاع","work at height"],["حاجز ماكينة","machine guard"],["مخرج طوارئ","emergency exit"],["تحقيق حادث","incident investigation"],["السبب الجذري","root cause"]];
+
+const AREAS=[
+["— اختار مكان جاهز —",""],
+["مكبس ٧","Press No. 7"],
+["قسم البثق","Extrusion Department"],
+["قسم الدهان","Coating Department"],
+["قسم الأكسدة","Anodizing Department"],
+["ورشة الصيانة","Maintenance Workshop"],
+["ورشة القوالب","Die Shop"],
+["المخزن","Warehouse"],
+["ساحة التحميل","Loading Area"],
+["غرفة الكهرباء","Electrical Room"],
+["المصنع بالكامل","Entire Plant"],
+["أخرى — هكتب بنفسي",""]
+];
+const CORRECTIVES=[
+["— اختار إجراء تصحيحي جاهز —",""],
+["جعلت العامل يرتدي مهمات الوقاية الشخصية","The worker was instructed to wear the required PPE."],
+["تدريب العمال على الإجراء الآمن","All workers in the area were trained on the safe work procedure, and attendance was recorded."],
+["تركيب حاجز حماية للماكينة","A fixed machine guard was installed, and its effectiveness was verified before restarting the machine."],
+["إصلاح التسرب وتنظيف المنطقة","The leak was repaired by Maintenance and the area was cleaned and inspected."],
+["توفير مهمات وقاية جديدة","New PPE was issued to all workers, and compliance will be monitored during daily inspections."],
+["تركيب لافتات تحذيرية","Warning signs were installed at the hazard location to alert all workers."],
+["تحديث إجراء العمل وتعميمه","The work procedure was updated and communicated to all concerned workers through a toolbox talk."],
+["جدولة صيانة دورية","A preventive maintenance schedule was set to prevent recurrence of the defect."],
+["أخرى — هكتب بنفسي",""]
+];
+const RESPONSIBLES=[
+["— اختار مسؤول جاهز —",""],
+["حسام حمدي ابو السعود","Hossam Hamdy Abu El-Soud"],
+["حسام حمدي","Hossam Hamdy"],
+["مشرف الصيانة","Maintenance Supervisor"],
+["مدير الإنتاج","Production Manager"],
+["مشرف الوردية","Shift Supervisor"],
+["مدير السلامة","HSE Manager"],
+["قسم الصيانة","Maintenance Department"],
+["أخرى — هكتب بنفسي",""]
+];
+// قاموس ترجمة جاهز عربي -> إنجليزي لخانات المكان والإجراء والمسؤول
+const AR_EN={
+"مكبس":"Press","قسم البثق":"Extrusion Department","قسم الدهان":"Coating Department",
+"قسم الأكسدة":"Anodizing Department","ورشة الصيانة":"Maintenance Workshop","ورشة القوالب":"Die Shop",
+"المخزن":"Warehouse","ساحة التحميل":"Loading Area","غرفة الكهرباء":"Electrical Room",
+"المصنع بالكامل":"Entire Plant","قسم الإنتاج":"Production Department","الورشة":"Workshop",
+"جعلت العامل يرتدي مهمات الوقاية الشخصية":"The worker was instructed to wear the required PPE.",
+"جعلت العمال يرتدون مهمات الوقاية الشخصية":"The workers were instructed to wear the required PPE.",
+"تم توفير مهمات الوقاية الشخصية":"The required PPE was provided to all workers.",
+"تدريب العمال على الإجراء الآمن":"All workers in the area were trained on the safe work procedure, and attendance was recorded.",
+"تركيب حاجز حماية للماكينة":"A fixed machine guard was installed, and its effectiveness was verified before restarting the machine.",
+"إصلاح التسرب وتنظيف المنطقة":"The leak was repaired by Maintenance and the area was cleaned and inspected.",
+"تركيب لافتات تحذيرية":"Warning signs were installed at the hazard location to alert all workers.",
+"حسام حمدي ابو السعود":"Hossam Hamdy Abu El-Soud","حسام حمدي أبو السعود":"Hossam Hamdy Abu El-Soud",
+"حسام حمدي":"Hossam Hamdy","مشرف الصيانة":"Maintenance Supervisor","مدير الإنتاج":"Production Manager",
+"مشرف الوردية":"Shift Supervisor","مدير السلامة":"HSE Manager","قسم الصيانة":"Maintenance Department",
+"مهندس السلامة":"HSE Engineer","أخصائي السلامة":"HSE Specialist"
+};
+function normAr(t){return (t||'').replace(/[ً-ٰٟ]/g,'').replace(/أ|إ|آ/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();}
+const AR_EN_NORM={};Object.keys(AR_EN).forEach(k=>AR_EN_NORM[normAr(k)]=AR_EN[k]);
+function hasArabic(t){return /[؀-ۿ]/.test(t||'');}
+function translateArEn(text){
+  let t=(text||'').trim();if(!t||!hasArabic(t))return t;
+  const digits={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+  t=t.replace(/[٠-٩]/g,d=>digits[d]);
+  const whole=AR_EN_NORM[normAr(t)];if(whole)return whole;
+  // أنماط: مكبس رقم / قسم كذا رقم
+  t=t.replace(/مكبس\s*(?:رقم\s*)?(\d+)/g,'Press No. $1');
+  t=t.replace(/خط\s*(?:رقم\s*)?(\d+)/g,'Line No. $1');
+  // استبدال العبارات المعروفة الأطول أولًا
+  Object.keys(AR_EN).sort((a,b)=>b.length-a.length).forEach(k=>{
+    if(t.includes(k))t=t.split(k).join(AR_EN[k]);
+  });
+  return t.replace(/\s+/g,' ').trim();
+}
+function checkArabicField(id){
+  const el=$(id),w=$('warn-'+id);if(!el||!w)return true;
+  const translated=translateArEn(el.value);
+  if(hasArabic(el.value)&&!hasArabic(translated)){
+    w.style.display='block';w.textContent='✅ هنترجمها في التقرير إلى: '+translated;return true;
+  }
+  if(hasArabic(translated)){
+    w.style.display='block';w.textContent='⚠️ فيه عربي لسه ما اترجمش في الخانة دي، وهيظهر زي ما هو في التقرير الإنجليزي. اختار من القائمة الجاهزة أو اكتبه بالإنجليزي.';return false;
+  }
+  w.style.display='none';return true;
+}
+function fillFrom(selId,fieldId){if($(selId).value){$(fieldId).value=$(selId).value;checkArabicField(fieldId);}}
 const TYPES={
  inspection:{title:"SAFETY INSPECTION REPORT",ar:"تفتيش سلامة"},
  nearmiss:{title:"NEAR MISS REPORT",ar:"حادث وشيك"},
@@ -263,7 +355,8 @@ const TYPES={
 };
 const $=id=>document.getElementById(id);
 function fillSelect(id,arr){const s=$(id);arr.forEach(([a,e])=>{const o=document.createElement('option');o.textContent=a;o.value=e;s.appendChild(o);});}
-fillSelect('hazardSel',HAZARDS);fillSelect('actionSel',ACTIONS);
+fillSelect('hazardSel',HAZARDS);fillSelect('actionSel',ACTIONS);fillSelect('areaSel',AREAS);fillSelect('correctiveSel',CORRECTIVES);fillSelect('responsibleSel',RESPONSIBLES);
+['area','corrective','responsible'].forEach(id=>$(id).addEventListener('input',()=>checkArabicField(id)));
 GLOSSARY.forEach(([ar,en])=>{const c=document.createElement('button');c.className='chip';c.textContent=ar+' = '+en;c.onclick=()=>{const t=$('hazard');t.value=(t.value?t.value.replace(/\s+$/,'')+' ':'')+en;t.focus();};$('glossary').appendChild(c);});
 function fillHazard(){if($('hazardSel').value)$('hazard').value=$('hazardSel').value;}
 function fillAction(){if($('actionSel').value)$('action').value=$('actionSel').value;}
@@ -276,8 +369,11 @@ function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';set
 
 function generate(){
   const t=$('rtype').value,T=TYPES[t];
-  const company=$('company').value.trim()||'—',area=$('area').value.trim()||'—';
-  const hazard=$('hazard').value.trim(),action=$('action').value.trim(),corr=$('corrective').value.trim();
+  const company=$('company').value.trim()||'—',area=translateArEn($('area').value)||'—';
+  const hazard=$('hazard').value.trim(),action=$('action').value.trim(),corr=translateArEn($('corrective').value);
+  const respEn=translateArEn($('responsible').value);
+  const arabicLeft=[['المكان',area],['الإجراء التصحيحي',corr],['المسؤول',respEn],['وصف الخطر',hazard],['الإجراء الفوري',action]].filter(([,v])=>hasArabic(v)).map(([n])=>n);
+  if(arabicLeft.length){toast('⚠️ لسه فيه عربي في: '+arabicLeft.join('، ')+' — هيظهر في التقرير زي ما هو');}
   if(t!=='toolbox'&&!hazard){toast('اختار الخطر من القائمة أو اكتبه الأول ⚠️');$('hazard').focus();return;}
   const r=calcRisk(),[lvl]=riskLevel(r);
   const refNo='HSE-'+t.toUpperCase().slice(0,4)+'-'+($('rdate').value||'').replaceAll('-','');
@@ -329,7 +425,7 @@ function generate(){
   <h3>${hazard?'5':'3'}. Corrective Action</h3><p>${esc(corr||'—')}</p>
   <h3>${hazard?'6':'4'}. Responsibility &amp; Follow-up</h3>
   <table>
-    <tr><th>Responsible person</th><td>${esc($('responsible').value.trim()||'—')}</td></tr>
+    <tr><th>Responsible person</th><td>${esc(respEn||'—')}</td></tr>
     <tr><th>Due date</th><td>${fmtDate($('due').value)}</td></tr>
     <tr><th>Status</th><td>${esc($('status').value)}</td></tr>
     <tr><th>Reference</th><td>${esc($('reference').value)}</td></tr>
