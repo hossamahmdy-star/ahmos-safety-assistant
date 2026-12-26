@@ -45,6 +45,12 @@ button:active{transform:scale(.98)}
 #report ul{margin:6px 0;padding-left:22px}
 #report .sig{margin-top:26px;display:flex;justify-content:space-between;gap:20px;font-size:14px}
 #report .sig div{flex:1;border-top:1px solid #888;padding-top:6px}
+#chatLog{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;margin-bottom:12px}
+.msg{padding:10px 14px;border-radius:14px;font-size:14.5px;line-height:1.7;max-width:88%}
+.msg.bot{background:#eef2f6;align-self:flex-start;border:1.5px solid var(--line)}
+.msg.me{background:var(--orange);color:#fff;align-self:flex-end}
+.chatrow{display:flex;gap:8px}
+.chatrow input{flex:1}
 .warn{display:none;background:#fdecea;border:1.5px solid var(--red);color:var(--red);border-radius:9px;padding:9px 12px;font-size:13.5px;font-weight:700;margin-top:7px;line-height:1.6}
 .note{background:#fff7e6;border:1.5px solid var(--gold);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.7}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 22px;border-radius:999px;font-weight:800;display:none;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.3)}
@@ -66,6 +72,20 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
 </header>
 
 <div class="wrap">
+  <div class="card no-print">
+    <h2>🤖 شات مساعد التقارير</h2>
+    <div id="chatLog"><div class="msg bot">أهلًا يا حسام 👋 اكتبلي طلبك بالعربي، مثال: «اعمل تقرير تفتيش مكبس ٧ عامل من غير PPE» وأنا أملأ الخانات وأطلع التقرير الإنجليزي على طول.<br><span class="hint">بصراحة: أنا مساعد قوالب محلي بيشتغل بكلمات مفتاحية على جهازك، من غير خادم أو مفاتيح — مش نموذج ذكاء اصطناعي حر. لو عايز فهم حر لأي جملة، ده محتاج خادم ومفتاح API مدفوع، نعمله لاحقًا بموافقتك.</span></div></div>
+    <div class="chatrow">
+      <input id="chatInput" placeholder="اكتب طلبك هنا… مثال: تقرير حادث وشيك رافعة سريعة في قسم البثق">
+      <button class="b-main" style="flex:0 0 auto;min-width:110px" onclick="chatSend()">ابعت ✈️</button>
+    </div>
+    <div class="chips">
+      <button class="chip" onclick="chatQuick(this)">اعمل تقرير تفتيش مكبس ٧ عامل من غير PPE</button>
+      <button class="chip" onclick="chatQuick(this)">تقرير حادث وشيك رافعة سريعة في قسم البثق</button>
+      <button class="chip" onclick="chatQuick(this)">محاضرة سلامة عن العزل والقفل في ورشة الصيانة</button>
+      <button class="chip" onclick="chatQuick(this)">تقرير تفتيش تسرب زيت في المخزن وردية ليلية</button>
+    </div>
+  </div>
   <div class="card no-print">
     <h2>⭐ أمثلة تقارير تجريبية جاهزة</h2>
     <p class="hint" style="font-size:14px;margin:0 0 10px">اختار مثال، هيتملى لوحده ويطلع التقرير، وبعدين عدّل عليه براحتك.</p>
@@ -405,6 +425,64 @@ function loadExample(name){
   generate();
   toast('اتحمّل المثال ✅ عدّل عليه براحتك');
 }
+
+// ===== شات مساعد محلي: فهم بالكلمات المفتاحية العربية، بدون خادم أو مفاتيح =====
+const CHAT_HAZARDS=[
+[/ppe|مهمات|خوذ|واقي|جوانتي|نظاره|نظارة/i,"Workers were observed performing their tasks without the required personal protective equipment (PPE).","Workers were briefed on the hazard through a toolbox talk and reminded of the safe work procedure.","جعلت العامل يرتدي مهمات الوقاية الشخصية"],
+[/تسرب|زيت|انسكاب/i,"An oil leak was observed on the floor, creating a slip hazard for workers passing through the area.","The spill was cleaned immediately and the leak source was reported to Maintenance.","إصلاح التسرب وتنظيف المنطقة"],
+[/حاجز|ماكينه|ماكينة/i,"The machine guard was found removed/missing, exposing workers to rotating parts and a serious risk of entanglement and amputation.","Work was stopped immediately until the hazard is controlled.","تركيب حاجز حماية للماكينة"],
+[/مخرج|طوارئ|اخلاء|إخلاء/i,"The emergency exit was found blocked by stored materials, which would delay evacuation in case of fire or emergency.","The emergency exit was cleared immediately and marked to be kept clear at all times.","تركيب لافتات تحذيرية"],
+[/كابل|كهربا|كهرباء|صعق/i,"A damaged electrical cable with exposed conductors was found, creating a risk of electric shock and fire.","The area was isolated and barricaded to prevent worker access until corrective action is completed.","جدولة صيانة دورية"],
+[/رافعه|رافعة|فوركلفت|كلارك/i,"A forklift was observed moving at excessive speed without a spotter in a pedestrian area, creating a collision risk.","The area was isolated and barricaded to prevent worker access until corrective action is completed.","تدريب العمال على الإجراء الآمن"],
+[/ارتفاع|حزام|سقوط/i,"Work at height was being performed without a safety harness or fall protection system.","Work was stopped immediately until the hazard is controlled.","تدريب العمال على الإجراء الآمن"],
+[/مكان مغلق|خزان/i,"Entry into a confined space was performed without a valid Permit to Work (PTW) and without gas testing.","Work was stopped immediately until the hazard is controlled.","تحديث إجراء العمل وتعميمه"],
+[/loto|عزل|قفل/i,"Maintenance work was carried out without applying Lockout/Tagout (LOTO), exposing workers to unexpected energization.","Lockout/Tagout (LOTO) was applied to isolate all energy sources before starting the work.","تدريب العمال على الإجراء الآمن"],
+[/نظافه|نظافة|ترتيب/i,"Poor housekeeping was observed: materials and waste were scattered in walkways, creating trip hazards.","The area was cleaned and walkways were cleared immediately.","تحديث إجراء العمل وتعميمه"],
+[/ضوضاء|دوشه|دوشة|سمع/i,"High noise levels were observed in the area while workers were not wearing hearing protection.","Workers were briefed on the hazard through a toolbox talk and reminded of the safe work procedure.","جعلت العامل يرتدي مهمات الوقاية الشخصية"],
+[/كيماويات|كيماوي|sds/i,"Chemicals were stored without labels and without Safety Data Sheets (SDS) available at the storage point.","The chemicals were labelled and SDS copies were placed at the storage point.","تحديث إجراء العمل وتعميمه"],
+[/طفايه|طفاية|حريق/i,"A fire extinguisher was found expired/blocked and not accessible for immediate use in case of fire.","An urgent maintenance request was raised to repair/replace the defective equipment.","جدولة صيانة دورية"],
+[/سقاله|سقالة/i,"An unsafe scaffold was observed: missing guardrails and toe boards, with no inspection tag.","Work was stopped immediately until the hazard is controlled.","تدريب العمال على الإجراء الآمن"],
+[/لحام|شغل ساخن/i,"Hot work (welding) was performed without a hot work permit and without a fire watch.","Work was stopped immediately until the hazard is controlled.","تحديث إجراء العمل وتعميمه"],
+[/حمل|رفع|ضهر|ظهر/i,"Workers were manually lifting heavy loads using incorrect lifting techniques, creating a risk of back injury.","Workers were briefed on the hazard through a toolbox talk and reminded of the safe work procedure.","تدريب العمال على الإجراء الآمن"]
+];
+function chatParse(text){
+  const t=text||'';const out={};
+  if(/حادث وشيك|نير ميس|near miss/i.test(t))out.rtype='nearmiss';
+  else if(/تحقيق|حادث|اصابه|إصابة/i.test(t))out.rtype='incident';
+  else if(/محاضره|محاضرة|toolbox|توعيه|توعية/i.test(t))out.rtype='toolbox';
+  else if(/اسبوعي|أسبوعي/i.test(t))out.rtype='weekly';
+  else if(/يومي/i.test(t))out.rtype='daily';
+  else out.rtype='inspection';
+  const press=t.match(/مكبس\s*(?:رقم\s*)?([0-9٠-٩]+)/);
+  if(press)out.area='مكبس '+press[1];
+  else{for(const [ar,en] of AREAS){if(ar.length>3&&t.includes(ar.replace(' — هكتب بنفسي',''))){out.area=ar;break;}}}
+  if(/مسائي|مسائية/.test(t))out.shift='Evening shift';
+  else if(/ليلي|ليلية/.test(t))out.shift='Night shift';
+  else if(/صباحي|صباحية/.test(t))out.shift='Morning shift';
+  for(const [re,haz,act,corr] of CHAT_HAZARDS){if(re.test(t)){out.hazard=haz;out.action=act;out.corrective=corr;break;}}
+  if(/حسام/.test(t))out.responsible='حسام حمدي ابو السعود';
+  else if(/مشرف الصيانه|مشرف الصيانة/.test(t))out.responsible='مشرف الصيانة';
+  else if(/مدير الانتاج|مدير الإنتاج/.test(t))out.responsible='مدير الإنتاج';
+  if(out.rtype==='toolbox'){out.tbTopic=/loto|عزل|قفل/i.test(t)?'Lockout/Tagout (LOTO) — safe isolation before maintenance':'General safety awareness';out.tbCount='25';}
+  return out;
+}
+function chatMsg(text,who){
+  const log=$('chatLog');if(!log)return;
+  const d=document.createElement('div');d.className='msg '+who;d.textContent=text;log.appendChild(d);
+  log.scrollTop=log.scrollHeight;
+}
+function chatQuick(btn){$('chatInput').value=btn.textContent.trim();chatSend();}
+function chatSend(){
+  const text=$('chatInput').value.trim();if(!text)return;
+  chatMsg(text,'me');$('chatInput').value='';
+  const f=chatParse(text);
+  Object.keys(f).forEach(k=>{if($(k))$(k).value=f[k];});
+  onType();calcRisk();
+  ['area','corrective','responsible'].forEach(checkArabicField);
+  if(!f.hazard){chatMsg('فهمت نوع التقرير'+(f.area?' والمكان ('+f.area+')':'')+'، بس ما عرفتش الخطر من كلامك. اكتب الخطر بكلمة واضحة زي: PPE، تسرب زيت، رافعة سريعة، حاجز ماكينة… أو اختاره من قائمة الخطر تحت.','bot');return;}
+  generate();
+  chatMsg('تمام ✅ عملت تقرير '+TYPES[f.rtype].ar+(f.area?' في '+f.area:'')+' وطلع بالإنجليزي تحت. راجعه وعدّل أي خانة براحتك قبل ما تبعته.','bot');
+}
 function generate(){
   const t=$('rtype').value,T=TYPES[t];
   const company=$('company').value.trim()||'—',area=translateArEn($('area').value)||'—';
@@ -489,6 +567,7 @@ function loadDraft(){const raw=localStorage.getItem('ahmos_report_draft');if(!ra
 $('rdate').value=new Date().toISOString().slice(0,10);
 const due=new Date();due.setDate(due.getDate()+7);$('due').value=due.toISOString().slice(0,10);
 onType();calcRisk();
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')chatSend();});
 </script>
 </body>
 </html>
